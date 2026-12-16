@@ -10,7 +10,7 @@ const path = require("path");
 require("dotenv").config();
 
 // Import Supabase client
-const supabase = require("./config/supabase");
+const supabase = require("./server/config/supabase");
 
 // Initialise Express application
 const app = express();
@@ -31,7 +31,7 @@ app.use(express.json());
 
 // Serve frontend static files
 // Serve frontend files using an absolute directory path
-app.use(express.static(path.join(__dirname, "../client")));
+app.use(express.static(path.join(__dirname, "public")));
 
 /* =========================================
    API ROUTES
@@ -67,11 +67,17 @@ app.get("/api/config", (req, res) => {
 ========================================= */
 
 // Start listening for incoming requests
-app.listen(PORT, () => {
-  console.log("------------------------------------");
-  console.log("       SOLACE BACKEND SERVER        ");
-  console.log("------------------------------------");
-  console.log(`Server running on port: ${PORT}`);
-  console.log(`Local URL: http://localhost:${PORT}`);
-  console.log("------------------------------------");
-});
+// Export Express application for Vercel
+module.exports = app;
+
+// Start local server during development
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log("------------------------------------");
+        console.log("       SOLACE BACKEND SERVER        ");
+        console.log("------------------------------------");
+        console.log(`Server running on port: ${PORT}`);
+        console.log(`Local URL: http://localhost:${PORT}`);
+        console.log("------------------------------------");
+    });
+}
