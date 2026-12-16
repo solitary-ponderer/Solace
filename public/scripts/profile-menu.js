@@ -1,6 +1,7 @@
+
 /*
  * SOLACE - Profile Menu
- * Handles profile dropdown, theme switching and logout.
+ * Handles profile dropdown, global theme switching and logout.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -13,46 +14,65 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const logoutButton = document.getElementById("logout-button");
 
+
+    // =========================================
+    // THEME MANAGEMENT
+    // =========================================
+
     // Apply and save the selected theme
     function applyTheme(theme) {
 
         if (theme !== "light" && theme !== "dark") {
-            theme = "light";
+            theme = "dark";
         }
 
         document.documentElement.setAttribute("data-theme", theme);
 
         localStorage.setItem("solace-theme", theme);
 
+        // Update active state of theme buttons
         lightButton?.classList.toggle("active", theme === "light");
         darkButton?.classList.toggle("active", theme === "dark");
 
         console.log(`SOLACE theme changed to ${theme}.`);
     }
 
-    // Load the saved theme, defaulting to light mode
-    const savedTheme = localStorage.getItem("solace-theme") || "light";
+
+    // Load the saved theme, defaulting to dark mode
+    const savedTheme = localStorage.getItem("solace-theme") || "dark";
+
     applyTheme(savedTheme);
 
 
-    // Open and close profile dropdown
-    profileButton?.addEventListener("click", () => {
+    // =========================================
+    // THEME SWITCHING
+    // Accessible to guests and authenticated users
+    // =========================================
 
-        const isOpen = !profileDropdown.hidden;
-
-        profileDropdown.hidden = isOpen;
-        profileButton.setAttribute("aria-expanded", String(!isOpen));
-
-    });
-
-
-    // Switch themes
     lightButton?.addEventListener("click", () => {
         applyTheme("light");
     });
 
     darkButton?.addEventListener("click", () => {
         applyTheme("dark");
+    });
+
+
+    // =========================================
+    // PROFILE DROPDOWN
+    // =========================================
+
+    // Open and close profile dropdown
+    profileButton?.addEventListener("click", () => {
+
+        if (!profileDropdown) return;
+
+        const isOpen = !profileDropdown.hidden;
+
+        profileDropdown.hidden = isOpen;
+
+        profileButton.setAttribute("aria-expanded", String(!isOpen));
+
     });
 
 
@@ -64,8 +84,11 @@ document.addEventListener("DOMContentLoaded", () => {
             !profileDropdown.hidden &&
             !event.target.closest("#profile-container")
         ) {
+
             profileDropdown.hidden = true;
+
             profileButton?.setAttribute("aria-expanded", "false");
+
         }
 
     });
@@ -75,12 +98,19 @@ document.addEventListener("DOMContentLoaded", () => {
     document.addEventListener("keydown", (event) => {
 
         if (event.key === "Escape" && profileDropdown) {
+
             profileDropdown.hidden = true;
+
             profileButton?.setAttribute("aria-expanded", "false");
+
         }
 
     });
 
+
+    // =========================================
+    // LOGOUT
+    // =========================================
 
     // Logout through Supabase
     logoutButton?.addEventListener("click", async () => {

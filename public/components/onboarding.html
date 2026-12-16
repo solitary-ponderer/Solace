@@ -1,0 +1,392 @@
+
+<!-- =========================================
+     SOLACE - USER ONBOARDING MODAL
+     This component is dynamically loaded into index.html.
+     It is not a standalone webpage.
+========================================== -->
+
+<!-- ONBOARDING OVERLAY
+     Covers the dashboard and prevents interaction
+     until the user completes their profile.
+-->
+<div id="onboarding-overlay" class="onboarding-overlay" hidden>
+
+    <!-- ONBOARDING MODAL
+         Main floating window containing the onboarding form.
+    -->
+    <section
+        class="onboarding-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="onboarding-title"
+    >
+
+        <!-- =====================================
+             MODAL HEADER
+        ====================================== -->
+
+        <header class="onboarding-header">
+
+            <!-- SOLACE brand identity -->
+            <div class="onboarding-brand">
+                <span class="onboarding-brand-icon">✦</span>
+                <span>SOLACE</span>
+            </div>
+
+            <!-- Small introductory label -->
+            <span class="onboarding-step-label">
+                PERSONALISE YOUR EXPERIENCE
+            </span>
+
+            <!-- Main heading and description -->
+            <h2 id="onboarding-title">
+                Let's get to know you.
+            </h2>
+
+            <p>
+                A few things will help us understand how you'd
+                like to be supported.
+            </p>
+
+        </header>
+
+
+        <!-- =====================================
+             ONBOARDING FORM
+             All six parameters are mandatory.
+        ====================================== -->
+
+        <form id="onboarding-form" novalidate>
+
+            <!-- =================================
+                 01. PREFERRED NAME
+            ================================== -->
+
+            <div class="onboarding-field">
+
+                <label for="onboarding-name">
+                    01. What should we call you?
+                </label>
+
+                <input
+                    type="text"
+                    id="onboarding-name"
+                    name="display_name"
+                    placeholder="Your preferred name"
+                    maxlength="40"
+                    autocomplete="nickname"
+                    required
+                >
+
+            </div>
+
+
+            <!-- =================================
+                 02. USER AGE
+            ================================== -->
+
+            <div class="onboarding-field">
+
+                <label for="onboarding-date-of-birth">
+                    02. When is your birthday?
+                </label>
+
+                <input
+                    type="date"
+                    id="onboarding-date-of-birth"
+                    name="date_of_birth"
+                    autocomplete="bday"
+                    required
+                >
+
+                <small class="onboarding-field-hint">
+                    You must be at least 13 years old to use SOLACE.
+                </small>
+
+            </div>
+
+
+            <!-- =================================
+                 03. CONVERSATIONAL STYLE
+                 Multi-select dropdown.
+                 Users can select multiple options.
+            ================================== -->
+
+            <div class="onboarding-field">
+
+                <label for="conversational-style">
+                    03. Preferred conversational style
+                </label>
+
+                <div
+                    class="multi-select"
+                    id="conversational-style"
+                    data-field="conversational_style"
+                >
+
+                    <!-- Dropdown trigger and selected chips -->
+                    <button
+                        type="button"
+                        class="multi-select-trigger"
+                        aria-expanded="false"
+                    >
+
+                        <span class="selected-chips">
+                            Choose your preferences
+                        </span>
+
+                        <span class="dropdown-arrow">⌄</span>
+
+                    </button>
+
+                    <!-- Available conversational styles -->
+                    <div class="multi-select-options" hidden>
+
+                        <button type="button" data-value="Calm">Calm</button>
+                        <button type="button" data-value="Gentle">Gentle</button>
+                        <button type="button" data-value="Mature">Mature</button>
+                        <button type="button" data-value="Thoughtful">Thoughtful</button>
+                        <button type="button" data-value="Chill">Chill</button>
+                        <button type="button" data-value="Casual">Casual</button>
+                        <button type="button" data-value="Energetic">Energetic</button>
+                        <button type="button" data-value="Encouraging">Encouraging</button>
+                        <button type="button" data-value="Humorous">Humorous</button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 04. USER INTERESTS
+                 Uses the same reusable multi-select UI.
+            ================================== -->
+
+            <div class="onboarding-field">
+
+                <label for="user-interests">
+                    04. What are your interests?
+                </label>
+
+                <div
+                    class="multi-select"
+                    id="user-interests"
+                    data-field="interests"
+                >
+
+                    <!-- Dropdown trigger and selected chips -->
+                    <button
+                        type="button"
+                        class="multi-select-trigger"
+                        aria-expanded="false"
+                    >
+
+                        <span class="selected-chips">
+                            Choose your interests
+                        </span>
+
+                        <span class="dropdown-arrow">⌄</span>
+
+                    </button>
+
+                    <!-- Available interests -->
+                    <div class="multi-select-options" hidden>
+
+                        <button type="button" data-value="Music">Music</button>
+                        <button type="button" data-value="Gaming">Gaming</button>
+                        <button type="button" data-value="Movies">Movies</button>
+                        <button type="button" data-value="Books">Books</button>
+                        <button type="button" data-value="Technology">Technology</button>
+                        <button type="button" data-value="Art">Art</button>
+                        <button type="button" data-value="Sports">Sports</button>
+                        <button type="button" data-value="Anime">Anime</button>
+                        <button type="button" data-value="Photography">Photography</button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 05. SUPPORT PREFERENCES
+                 Identifies the type of support
+                 the user finds helpful.
+            ================================== -->
+
+            <div class="onboarding-field">
+
+                <label for="support-preferences">
+                    05. What kind of support helps you?
+                </label>
+
+                <div
+                    class="multi-select"
+                    id="support-preferences"
+                    data-field="support_preferences"
+                >
+
+                    <!-- Dropdown trigger and selected chips -->
+                    <button
+                        type="button"
+                        class="multi-select-trigger"
+                        aria-expanded="false"
+                    >
+
+                        <span class="selected-chips">
+                            Choose what helps you
+                        </span>
+
+                        <span class="dropdown-arrow">⌄</span>
+
+                    </button>
+
+                    <!-- Available support preferences -->
+                    <div class="multi-select-options" hidden>
+
+                        <button type="button" data-value="Just listen">
+                            Just listen
+                        </button>
+
+                        <button type="button" data-value="Encouragement">
+                            Encouragement
+                        </button>
+
+                        <button type="button" data-value="Practical advice">
+                            Practical advice
+                        </button>
+
+                        <button type="button" data-value="Help understanding my feelings">
+                            Help understanding my feelings
+                        </button>
+
+                        <button type="button" data-value="Distraction and activities">
+                            Distraction and activities
+                        </button>
+
+                        <button type="button" data-value="Thoughtful questions">
+                            Thoughtful questions
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 06. THINGS TO AVOID
+                 Helps SOLACE understand communication
+                 approaches the user dislikes.
+            ================================== -->
+
+            <div class="onboarding-field">
+
+                <label for="avoid-preferences">
+                    06. What should SOLACE avoid doing?
+                </label>
+
+                <div
+                    class="multi-select"
+                    id="avoid-preferences"
+                    data-field="avoid_preferences"
+                >
+
+                    <!-- Dropdown trigger and selected chips -->
+                    <button
+                        type="button"
+                        class="multi-select-trigger"
+                        aria-expanded="false"
+                    >
+
+                        <span class="selected-chips">
+                            Choose what to avoid
+                        </span>
+
+                        <span class="dropdown-arrow">⌄</span>
+
+                    </button>
+
+                    <!-- Available things to avoid -->
+                    <div class="multi-select-options" hidden>
+
+                        <button type="button" data-value="Unsolicited advice">
+                            Unsolicited advice
+                        </button>
+
+                        <button type="button" data-value="Excessive positivity">
+                            Excessive positivity
+                        </button>
+
+                        <button type="button" data-value="Too many questions">
+                            Too many questions
+                        </button>
+
+                        <button type="button" data-value="Motivational clichés">
+                            Motivational clichés
+                        </button>
+
+                        <button type="button" data-value="Making assumptions">
+                            Making assumptions
+                        </button>
+
+                        <button type="button" data-value="Inappropriate humour">
+                            Inappropriate humour
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================
+                 FORM VALIDATION MESSAGES
+                 Displays errors when required
+                 information is missing or invalid.
+            ================================== -->
+
+            <p
+                id="onboarding-error"
+                class="onboarding-error"
+                role="alert"
+                hidden
+            ></p>
+
+
+            <!-- =================================
+                 SUBMIT BUTTON
+                 Saves the completed profile to Supabase.
+            ================================== -->
+
+            <button
+                type="submit"
+                id="onboarding-submit"
+                class="onboarding-submit"
+            >
+
+                Complete profile setup
+
+                <span aria-hidden="true">→</span>
+
+            </button>
+
+
+            <!-- =================================
+                 MODAL FOOTER
+            ================================== -->
+
+            <p class="onboarding-footer">
+                Your preferences can be changed anytime in your profile.
+            </p>
+
+        </form>
+
+    </section>
+
+</div>

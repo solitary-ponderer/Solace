@@ -12,6 +12,8 @@
 
 :root {
 
+    color-scheme: dark;
+
     /* Brand colours */
     --midnight-navy: #18263D;
     --slate-blue: #344B70;
@@ -21,28 +23,29 @@
     --pure-white: #FFFFFF;
 
     /* Global theme */
-    --background: var(--midnight-navy);
-    --text-primary: var(--mist-white);
+    --background: #111C2F;
+    --text-primary: #E6EDF8;
     --text-secondary: #AAB9D0;
 
     /* Dashboard theme */
-    --dashboard-background: #344B70;
-    --dashboard-surface: #FFFFFF;
-    --dashboard-surface-secondary: #F0F3F9;
+    --dashboard-background: #111C2F;
+    --dashboard-surface: #1B2940;
+    --dashboard-surface-secondary: #263650;
 
-    --dashboard-text: #26364F;
-    --dashboard-text-secondary: #68758A;
+    --dashboard-text: #E6EDF8;
+    --dashboard-text-secondary: #AAB9D0;
 
-    --dashboard-border: #DCE4F0;
-    --dashboard-accent: #344B70;
-    --dashboard-accent-hover: #18263D;
+    --dashboard-border: #344B70;
+    --dashboard-accent: #91A9CE;
+    --dashboard-accent-hover: #B6C8E5;
 
-    --dashboard-navbar: rgba(248, 250, 255, 0.96);
-    --dashboard-banner-start: #1C2C46;
-    --dashboard-banner-middle: #344B70;
-    --dashboard-banner-end: #DCE6F5;
+    --dashboard-navbar: rgba(20, 32, 52, 0.97);
 
-    --dashboard-shadow: rgba(19, 34, 58, 0.08);
+    --dashboard-banner-start: #101A2C;
+    --dashboard-banner-middle: #1B2B45;
+    --dashboard-banner-end: #344B70;
+
+    --dashboard-shadow: rgba(0, 0, 0, 0.2);
 
     /* Typography */
     --font-heading: 'Manrope', sans-serif;

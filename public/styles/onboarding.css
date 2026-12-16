@@ -1,0 +1,837 @@
+
+/*
+ * =========================================
+ * SOLACE - ONBOARDING STYLESHEET
+ * =========================================
+ *
+ * Handles:
+ * 1. Full-screen onboarding overlay
+ * 2. Floating onboarding modal
+ * 3. Form fields and date picker
+ * 4. Multi-select dropdowns
+ * 5. Selected preference chips
+ * 6. Submit button and validation messages
+ * 7. Responsive layouts
+ * 8. Accessibility and reduced motion
+ *
+ */
+
+
+/* =========================================
+   01. ROOT VARIABLES
+========================================= */
+
+:root {
+    --onboarding-primary: var(--dashboard-accent);
+    --onboarding-primary-dark: var(--dashboard-accent-hover);
+
+    --onboarding-background: var(--dashboard-surface);
+    --onboarding-input-background: var(--dashboard-surface-secondary);
+
+    --onboarding-text: var(--dashboard-text);
+    --onboarding-muted: var(--dashboard-text-secondary);
+
+    --onboarding-border: var(--dashboard-border);
+    --onboarding-chip-background: var(--dashboard-surface-secondary);
+    --onboarding-chip-text: var(--dashboard-text);
+
+    --onboarding-danger: #D9534F;
+    --onboarding-danger-background: #FFF1F0;
+    --onboarding-danger-border: #F5D1CF;
+
+    --onboarding-button-text: #FFFFFF;
+    --onboarding-hover-background: var(--dashboard-surface-secondary);
+    --onboarding-selected-background: var(--dashboard-surface-secondary);
+
+    --onboarding-radius: 14px;
+    --onboarding-transition: 0.2s ease;
+}
+
+:root[data-theme="dark"] {
+    --onboarding-danger-background: rgba(217, 83, 79, 0.12);
+    --onboarding-danger-border: rgba(217, 83, 79, 0.35);
+
+    --onboarding-button-text: #111C2F;
+}
+
+
+/* =========================================
+   02. HIDDEN ELEMENT HANDLING
+========================================= */
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   03. FULL-SCREEN OVERLAY
+========================================= */
+
+.onboarding-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 9999;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(13, 22, 38, 0.68);
+
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+
+    /* The overlay, not the modal, handles scrolling. */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+
+/* =========================================
+   04. FLOATING MODAL WINDOW
+========================================= */
+
+.onboarding-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 600px;
+
+    /* Allow dropdowns to extend outside the modal. */
+    max-height: none;
+
+    margin: auto 0;
+
+    padding: 38px 42px;
+
+    background: var(--onboarding-background);
+
+    border: 1px solid var(--onboarding-border);
+    border-radius: 24px;
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.22),
+        0 5px 20px rgba(0, 0, 0, 0.08);
+
+    overflow: visible;
+
+    animation: onboarding-appear 0.35s ease;
+}
+
+
+/* Modal entrance animation */
+
+@keyframes onboarding-appear {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =========================================
+   05. MODAL HEADER
+========================================= */
+
+.onboarding-header {
+    margin-bottom: 30px;
+}
+
+
+/* SOLACE brand */
+
+.onboarding-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 27px;
+
+    color: var(--onboarding-primary);
+
+    font-family: "Manrope", sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.onboarding-brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 29px;
+    height: 29px;
+
+    background: var(--onboarding-chip-background);
+    border-radius: 9px;
+
+    font-size: 17px;
+}
+
+
+/* Introductory label */
+
+.onboarding-step-label {
+    display: inline-block;
+
+    margin-bottom: 10px;
+
+    color: var(--onboarding-primary);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+}
+
+
+/* Main heading */
+
+.onboarding-header h2 {
+    margin: 0 0 9px;
+
+    color: var(--onboarding-text);
+
+    font-family: "Manrope", sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+
+/* Header description */
+
+.onboarding-header p {
+    margin: 0;
+
+    color: var(--onboarding-muted);
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   06. FORM LAYOUT
+========================================= */
+
+#onboarding-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 23px;
+}
+
+.onboarding-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    min-width: 0;
+}
+
+
+/* Field labels */
+
+.onboarding-field > label {
+    color: var(--onboarding-text);
+
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+
+/* Optional field hints */
+
+.onboarding-field-hint {
+    margin: -4px 0 0;
+
+    color: var(--onboarding-muted);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   07. TEXT AND DATE INPUTS
+========================================= */
+
+.onboarding-field > input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-height: 48px;
+
+    padding: 0 15px;
+
+    background: var(--onboarding-input-background);
+
+    border: 1px solid var(--onboarding-border);
+    border-radius: var(--onboarding-radius);
+
+    outline: none;
+
+    color: var(--onboarding-text);
+
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+
+    transition:
+        border-color var(--onboarding-transition),
+        box-shadow var(--onboarding-transition),
+        background var(--onboarding-transition);
+}
+
+.onboarding-field > input::placeholder {
+    color: var(--onboarding-muted);
+}
+
+.onboarding-field > input:hover {
+    border-color: var(--onboarding-primary);
+}
+
+.onboarding-field > input:focus {
+    background: var(--onboarding-background);
+
+    border-color: var(--onboarding-primary);
+
+    box-shadow: 0 0 0 3px rgba(82, 104, 142, 0.12);
+}
+
+
+/* Date picker */
+
+.onboarding-field > input[type="date"] {
+    min-height: 48px;
+
+    color: var(--onboarding-text);
+
+    cursor: pointer;
+}
+
+.onboarding-field > input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity var(--onboarding-transition);
+}
+
+.onboarding-field > input[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+
+/* =========================================
+   08. MULTI-SELECT DROPDOWN
+========================================= */
+
+.multi-select {
+    position: relative;
+    width: 100%;
+}
+
+
+/* Dropdown trigger */
+
+.multi-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    min-height: 52px;
+
+    padding: 10px 15px;
+
+    background: var(--onboarding-input-background);
+
+    border: 1px solid var(--onboarding-border);
+    border-radius: var(--onboarding-radius);
+
+    color: var(--onboarding-muted);
+
+    text-align: left;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+
+    cursor: pointer;
+
+    transition:
+        border-color var(--onboarding-transition),
+        background var(--onboarding-transition),
+        box-shadow var(--onboarding-transition);
+}
+
+.multi-select-trigger:hover {
+    border-color: var(--onboarding-primary);
+}
+
+.multi-select-trigger:focus-visible {
+    outline: 3px solid var(--onboarding-primary);
+    outline-offset: 2px;
+}
+
+.multi-select-trigger[aria-expanded="true"] {
+    background: var(--onboarding-background);
+
+    border-color: var(--onboarding-primary);
+
+    box-shadow: 0 0 0 3px rgba(82, 104, 142, 0.09);
+}
+
+
+/* Selected chips container */
+
+.selected-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 7px;
+
+    flex: 1;
+
+    min-width: 0;
+
+    color: var(--onboarding-muted);
+}
+
+
+/* Dropdown arrow */
+
+.dropdown-arrow {
+    flex-shrink: 0;
+
+    margin-left: 12px;
+
+    color: var(--onboarding-muted);
+
+    font-size: 20px;
+
+    transition: transform var(--onboarding-transition);
+}
+
+.multi-select-trigger[aria-expanded="true"] .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================
+   09. DROPDOWN OPTIONS
+========================================= */
+
+.multi-select-options {
+    position: absolute;
+
+    top: calc(100% + 7px);
+    left: 0;
+    right: 0;
+
+    z-index: 10000;
+
+    display: flex;
+    flex-direction: column;
+
+    max-height: 220px;
+
+    padding: 7px;
+
+    background: var(--onboarding-background);
+
+    border: 1px solid var(--onboarding-border);
+    border-radius: 13px;
+
+    box-shadow:
+        0 12px 30px rgba(30, 45, 70, 0.12);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+
+/* Individual dropdown options */
+
+.multi-select-options button {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 39px;
+
+    padding: 9px 12px;
+
+    background: transparent;
+
+    border: none;
+    border-radius: 8px;
+
+    color: var(--onboarding-text);
+
+    text-align: left;
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+
+    cursor: pointer;
+
+    transition:
+        background var(--onboarding-transition),
+        color var(--onboarding-transition);
+}
+
+.multi-select-options button:hover {
+    background: var(--onboarding-hover-background);
+}
+
+.multi-select-options button:focus-visible {
+    outline: 2px solid var(--onboarding-primary);
+    outline-offset: -2px;
+}
+
+
+/* Selected option */
+
+.multi-select-options button.selected {
+    background: var(--onboarding-selected-background);
+
+    color: var(--onboarding-primary);
+
+    font-weight: 600;
+}
+
+
+/* Dropdown scrollbar */
+
+.multi-select-options::-webkit-scrollbar {
+    width: 5px;
+}
+
+.multi-select-options::-webkit-scrollbar-thumb {
+    background: var(--onboarding-border);
+    border-radius: 10px;
+}
+
+
+/* =========================================
+   10. SELECTED CHIPS
+========================================= */
+
+.selection-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    max-width: 100%;
+
+    padding: 6px 9px 6px 11px;
+
+    background: var(--onboarding-chip-background);
+
+    border: 1px solid var(--onboarding-border);
+    border-radius: 20px;
+
+    color: var(--onboarding-chip-text);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* Remove button inside each chip */
+
+.selection-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 17px;
+    height: 17px;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: none;
+    border-radius: 50%;
+
+    color: var(--onboarding-primary);
+
+    font-size: 14px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background var(--onboarding-transition),
+        color var(--onboarding-transition);
+}
+
+.selection-chip-remove:hover {
+    background: var(--onboarding-primary);
+
+    color: #FFFFFF;
+}
+
+.selection-chip-remove:focus-visible {
+    outline: 2px solid var(--onboarding-primary);
+    outline-offset: 2px;
+}
+
+
+/* Placeholder */
+
+.selected-chips-placeholder {
+    color: var(--onboarding-muted);
+}
+
+
+/* =========================================
+   11. FORM ERROR MESSAGE
+========================================= */
+
+.onboarding-error {
+    margin: -5px 0 0;
+
+    padding: 11px 13px;
+
+    background: var(--onboarding-danger-background);
+
+    border: 1px solid var(--onboarding-danger-border);
+    border-radius: 9px;
+
+    color: var(--onboarding-danger);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   12. SUBMIT BUTTON
+========================================= */
+
+.onboarding-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    width: 100%;
+    min-height: 51px;
+
+    padding: 13px 18px;
+
+    background: var(--onboarding-primary);
+
+    border: none;
+    border-radius: 12px;
+
+    color: var(--onboarding-button-text);
+
+    font-family: "Manrope", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background var(--onboarding-transition),
+        transform var(--onboarding-transition),
+        box-shadow var(--onboarding-transition);
+}
+
+.onboarding-submit:hover {
+    background: var(--onboarding-primary-dark);
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 5px 15px rgba(82, 104, 142, 0.2);
+}
+
+.onboarding-submit:active {
+    transform: translateY(0);
+}
+
+.onboarding-submit:disabled {
+    opacity: 0.65;
+
+    cursor: not-allowed;
+
+    transform: none;
+    box-shadow: none;
+}
+
+.onboarding-submit:focus-visible {
+    outline: 3px solid rgba(82, 104, 142, 0.3);
+    outline-offset: 3px;
+}
+
+
+/* Submit arrow */
+
+.onboarding-submit span {
+    font-size: 18px;
+
+    transition: transform var(--onboarding-transition);
+}
+
+.onboarding-submit:hover span {
+    transform: translateX(4px);
+}
+
+
+/* =========================================
+   13. MODAL FOOTER
+========================================= */
+
+.onboarding-footer {
+    margin: -10px 0 0;
+
+    color: var(--onboarding-muted);
+
+    font-size: 10px;
+    line-height: 1.6;
+
+    text-align: center;
+}
+
+
+/* =========================================
+   14. BLOCKING ERROR
+========================================= */
+
+.onboarding-blocking-error {
+    margin-bottom: 16px;
+}
+
+.onboarding-retry-button {
+    margin-top: 10px;
+
+    padding: 9px 14px;
+
+    background: var(--onboarding-primary);
+
+    border: none;
+    border-radius: 8px;
+
+    color: var(--onboarding-button-text);
+
+    cursor: pointer;
+}
+
+
+/* =========================================
+   15. RESPONSIVE DESIGN
+========================================= */
+
+/* Tablets and smaller laptops */
+
+@media (max-width: 768px) {
+
+    .onboarding-overlay {
+        padding: 18px;
+    }
+
+    .onboarding-modal {
+        max-width: 540px;
+
+        padding: 32px;
+    }
+
+}
+
+
+/* Mobile devices */
+
+@media (max-width: 480px) {
+
+    .onboarding-overlay {
+        align-items: flex-start;
+
+        padding: 12px;
+    }
+
+    .onboarding-modal {
+        width: 100%;
+        max-width: none;
+
+        margin: auto 0;
+
+        padding: 25px 20px;
+
+        border-radius: 19px;
+    }
+
+    .onboarding-header {
+        margin-bottom: 25px;
+    }
+
+    .onboarding-brand {
+        margin-bottom: 21px;
+    }
+
+    .onboarding-header h2 {
+        font-size: 23px;
+    }
+
+    .onboarding-header p {
+        font-size: 12px;
+    }
+
+    #onboarding-form {
+        gap: 21px;
+    }
+
+    .onboarding-field > label {
+        font-size: 12px;
+    }
+
+    .multi-select-trigger {
+        min-height: 49px;
+
+        padding: 9px 12px;
+    }
+
+    .multi-select-options {
+        max-height: 190px;
+    }
+
+    .onboarding-submit {
+        min-height: 49px;
+    }
+
+}
+
+
+/* =========================================
+   16. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .onboarding-modal {
+        animation: none;
+    }
+
+    .onboarding-modal *,
+    .onboarding-modal *::before,
+    .onboarding-modal *::after {
+        transition-duration: 0.01ms !important;
+    }
+
+}

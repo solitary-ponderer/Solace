@@ -29,6 +29,20 @@
     <meta name="color-scheme" content="light dark">
 
 
+    <!-- Apply saved theme before stylesheets load -->
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem("solace-theme");
+
+            const theme =
+                savedTheme === "light" || savedTheme === "dark"
+                    ? savedTheme
+                    : "dark";
+
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
     <!-- =========================================
          OPEN GRAPH / SOCIAL MEDIA
     ========================================== -->
@@ -83,6 +97,9 @@
 
     <!-- Dashboard-specific styles -->
     <link rel="stylesheet" href="/styles/dashboard.css">
+
+    <!-- Onboarding modal styles -->
+    <link rel="stylesheet" href="/styles/onboarding.css">
 
 </head>
 
@@ -141,6 +158,38 @@
             </div>
 
 
+            <!-- =====================================
+                 GLOBAL THEME SWITCHER
+                 Accessible to guests and authenticated users
+            ====================================== -->
+
+            <div class="appearance-section" id="appearance-section">
+
+                <div class="theme-options">
+
+                    <button
+                        class="theme-option"
+                        id="light-theme-button"
+                        type="button"
+                        data-theme-choice="light"
+                    >
+                        ☀ Light
+                    </button>
+
+                    <button
+                        class="theme-option"
+                        id="dark-theme-button"
+                        type="button"
+                        data-theme-choice="dark"
+                    >
+                        ☾ Dark
+                    </button>
+
+                </div>
+
+            </div>
+
+
             <!-- Visible to authenticated users -->
             <div class="profile-container" id="profile-container">
 
@@ -173,41 +222,6 @@
                         <span>♙</span>
                         Profile
                     </a>
-
-
-                    <div class="profile-menu-divider"></div>
-
-
-                    <!-- Appearance -->
-                    <div class="appearance-section">
-
-                        <span class="appearance-label">
-                            Appearance
-                        </span>
-
-                        <div class="theme-options">
-
-                            <button
-                                class="theme-option"
-                                id="light-theme-button"
-                                type="button"
-                                data-theme-choice="light"
-                            >
-                                ☀ Light
-                            </button>
-
-                            <button
-                                class="theme-option"
-                                id="dark-theme-button"
-                                type="button"
-                                data-theme-choice="dark"
-                            >
-                                ☾ Dark
-                            </button>
-
-                        </div>
-
-                    </div>
 
 
                     <div class="profile-menu-divider"></div>
@@ -516,6 +530,13 @@
 
     </main>
 
+    <!-- =========================================
+     ONBOARDING COMPONENT CONTAINER
+     onboarding.js loads onboarding.html here.
+    ========================================== -->
+
+    <div id="onboarding-root"></div>
+
 
     <!-- =========================================
          JAVASCRIPT
@@ -524,14 +545,20 @@
     <!-- Supabase JavaScript SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <!-- Shared Supabase client initialisation -->
+    <!-- Shared Supabase client -->
     <script src="/scripts/supabase.js"></script>
 
-    <!-- Dashboard authentication and navbar -->
+    <!-- Dashboard authentication -->
     <script src="/scripts/dashboard.js"></script>
 
-    <!-- Profile dropdown, theme switching and logout -->
+    <!-- Profile menu -->
     <script src="/scripts/profile-menu.js"></script>
+
+    <!-- Profile management -->
+    <script src="/scripts/profile.js"></script>
+
+    <!-- Mandatory onboarding -->
+    <script src="/scripts/onboarding.js"></script>
 
 </body>
 

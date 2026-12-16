@@ -944,6 +944,23 @@ body {
         text-align: center;
         font-size: 0.59rem;
     }
+
+    .appearance-section {
+    gap: 5px;
+    }
+
+    .appearance-label {
+        display: none;
+    }
+
+    .theme-options {
+        gap: 4px;
+    }
+
+    .theme-option {
+        padding: 7px 8px;
+        font-size: 0.66rem;
+    }
 }
 
 /* =========================================
@@ -1004,13 +1021,23 @@ body {
     background: var(--dashboard-border);
 }
 
+
+/* =========================================
+   GLOBAL THEME SWITCHER
+========================================= */
+
 .appearance-section {
-    padding: 9px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 0;
+
+    flex-shrink: 0;
 }
 
 .appearance-label {
     display: block;
-    margin-bottom: 9px;
 
     color: var(--dashboard-text-secondary);
     font-size: 0.72rem;
@@ -1019,19 +1046,23 @@ body {
 
 .theme-options {
     display: flex;
-    gap: 7px;
+    align-items: center;
+    gap: 6px;
 }
 
 .theme-option {
-    flex: 1;
-    padding: 8px 5px;
+    padding: 8px 11px;
 
     color: var(--dashboard-text);
     background: var(--dashboard-surface-secondary);
     border: 1px solid var(--dashboard-border);
-    border-radius: 7px;
+    border-radius: 8px;
 
     font-size: 0.72rem;
+    font-weight: 600;
+
+    white-space: nowrap;
+
     transition: var(--theme-transition);
 }
 
@@ -1044,6 +1075,7 @@ body {
     background: var(--dashboard-accent);
     border-color: var(--dashboard-accent);
 }
+
 
 .logout-button {
     color: #D45B65;
