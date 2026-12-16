@@ -1,0 +1,1055 @@
+
+/*
+ * SOLACE - Dashboard Stylesheet
+ * Dashboard layout, components and theme support.
+ *
+ * Global variables are inherited from main.css.
+ */
+
+
+/* =========================================
+   DASHBOARD VARIABLES
+========================================= */
+
+:root {
+    --dashboard-navy: #18263D;
+    --dashboard-blue: #344B70;
+    --dashboard-muted: #6685B5;
+    --dashboard-periwinkle: #91A9CE;
+    --dashboard-mist: #E6EDF8;
+}
+
+
+/* =========================================
+   PAGE BACKGROUND
+========================================= */
+
+body {
+    min-height: 100vh;
+
+    color: var(--dashboard-text);
+
+    background:
+        radial-gradient(
+            circle at 90% 20%,
+            rgba(230, 237, 248, 0.95),
+            transparent 35%
+        ),
+        linear-gradient(
+            115deg,
+            var(--dashboard-navy) 0%,
+            var(--dashboard-blue) 42%,
+            var(--dashboard-periwinkle) 100%
+        );
+
+    background-attachment: fixed;
+}
+
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.navbar {
+    min-height: 68px;
+    width: 100%;
+    padding: 10px 4.5%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    background: var(--dashboard-navbar);
+    border-bottom: 1px solid var(--dashboard-border);
+    transition: var(--theme-transition);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--dashboard-text);
+}
+
+.brand:hover {
+    color: var(--dashboard-text);
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--dashboard-surface-secondary);
+    border-radius: 11px;
+    color: var(--dashboard-accent);
+}
+
+.brand-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+}
+
+.brand-text span {
+    font-size: 0.91rem;
+    font-weight: 700;
+    color: var(--dashboard-text);
+}
+
+.brand-text small {
+    font-size: 0.72rem;
+    color: var(--dashboard-text-secondary);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.urgent-button,
+.signup-button,
+.login-link {
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.urgent-button {
+    padding: 9px 14px;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 8px;
+
+    color: var(--dashboard-text);
+    transition: var(--theme-transition);
+}
+
+.urgent-button span {
+    font-size: 1rem;
+}
+
+.login-link {
+    color: var(--dashboard-text);
+}
+
+.login-link:hover {
+    color: var(--dashboard-accent);
+}
+
+.signup-button {
+    padding: 10px 17px;
+
+    color: #FFFFFF;
+    background: var(--dashboard-accent);
+    border-radius: 8px;
+
+    transition: background 0.2s ease;
+}
+
+.signup-button:hover {
+    color: #FFFFFF;
+    background: var(--dashboard-accent-hover);
+}
+
+
+/* =========================================
+   MAIN DASHBOARD CONTAINER
+========================================= */
+
+.dashboard {
+    width: min(100% - 40px, 1024px);
+    margin: 30px auto 45px;
+}
+
+
+/* =========================================
+   WELCOME BANNER
+========================================= */
+
+.welcome-banner {
+    min-height: 195px;
+    padding: 30px 32px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(
+        105deg,
+        var(--dashboard-banner-start) 0%,
+        var(--dashboard-banner-middle) 55%,
+        var(--dashboard-banner-end) 100%
+    );
+
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 21px;
+
+    color: #FFFFFF;
+}
+
+.welcome-content {
+    position: relative;
+    z-index: 2;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    margin-bottom: 15px;
+    padding: 5px 11px;
+
+    background: rgba(230, 237, 248, 0.15);
+    border-radius: 30px;
+
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.welcome-content h1 {
+    margin-bottom: 8px;
+
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.7rem, 4vw, 2.45rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+}
+
+.welcome-content p {
+    color: #E2EAF6;
+    font-size: 0.9rem;
+}
+
+
+/* =========================================
+   MASCOT ILLUSTRATION
+========================================= */
+
+.mascot-area {
+    width: 205px;
+    height: 155px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+    flex-shrink: 0;
+}
+
+.mascot {
+    width: 112px;
+    height: 112px;
+    padding: 7px;
+
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(237, 242, 252, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+
+    box-shadow: 0 0 35px rgba(255, 255, 255, 0.2);
+}
+
+.mascot svg {
+    width: 100%;
+    height: 100%;
+}
+
+.mascot-orbit {
+    width: 145px;
+    height: 120px;
+
+    position: absolute;
+
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+}
+
+.orbit-one {
+    transform: rotate(-25deg);
+}
+
+.orbit-two {
+    width: 175px;
+    transform: rotate(25deg);
+}
+
+.mascot-star {
+    position: absolute;
+    z-index: 3;
+    color: #FFFFFF;
+}
+
+.star-one {
+    top: 14px;
+    left: 10px;
+    font-size: 17px;
+}
+
+.star-two {
+    right: 5px;
+    bottom: 15px;
+    font-size: 19px;
+}
+
+
+/* =========================================
+   COMPANION SECTION
+========================================= */
+
+.companion-section {
+    margin-top: 22px;
+}
+
+.section-heading {
+    margin-bottom: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.companion-identity {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.companion-avatar {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--dashboard-accent);
+    background: var(--dashboard-surface-secondary);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 9px;
+}
+
+.companion-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.companion-name strong {
+    color: #FFFFFF;
+    font-size: 0.85rem;
+}
+
+.ai-label {
+    padding: 3px 7px;
+
+    color: var(--dashboard-accent);
+    background: var(--dashboard-surface);
+    border-radius: 5px;
+
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.secondary-button {
+    padding: 8px 12px;
+
+    color: var(--dashboard-text);
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 8px;
+
+    font-size: 0.73rem;
+    font-weight: 600;
+
+    transition: var(--theme-transition);
+}
+
+.secondary-button:hover,
+.invite-button:hover,
+.suggestion-button:hover {
+    background: var(--dashboard-surface-secondary);
+}
+
+
+/* =========================================
+   MOOD CARD
+========================================= */
+
+.mood-card {
+    padding: 22px 23px 17px;
+
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 18px;
+
+    box-shadow: 0 8px 30px var(--dashboard-shadow);
+    transition: var(--theme-transition);
+}
+
+.mood-card h2 {
+    margin-bottom: 4px;
+
+    color: var(--dashboard-text);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.65rem;
+    font-weight: 400;
+}
+
+.mood-card > p {
+    margin-bottom: 15px;
+    color: var(--dashboard-text-secondary);
+    font-size: 0.83rem;
+}
+
+.mood-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.mood-option {
+    min-height: 66px;
+    padding: 9px 5px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    color: var(--dashboard-text);
+    background: var(--dashboard-surface-secondary);
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-size: 0.73rem;
+
+    transition: 0.2s ease;
+}
+
+.mood-option:nth-child(2) {
+    background: var(--dashboard-surface-secondary);
+}
+
+.mood-option:nth-child(3) {
+    background: var(--dashboard-surface-secondary);
+}
+
+.mood-option:nth-child(4) {
+    background: var(--dashboard-surface-secondary);
+}
+
+.mood-option:nth-child(5) {
+    background: var(--dashboard-surface-secondary);
+}
+
+.mood-option:hover {
+    border-color: var(--dashboard-accent);
+    transform: translateY(-2px);
+}
+
+.mood-icon {
+    font-size: 1.05rem;
+}
+
+.skip-button {
+    margin-top: 12px;
+
+    color: var(--dashboard-text);
+    background: transparent;
+    border: none;
+
+    font-size: 0.73rem;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   MULTIPLAYER CARD
+========================================= */
+
+.multiplayer-card {
+    min-height: 75px;
+    margin-top: 18px;
+    padding: 13px 17px;
+
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 14px;
+
+    transition: var(--theme-transition);
+}
+
+.multiplayer-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--dashboard-accent);
+    background: var(--dashboard-surface-secondary);
+    border-radius: 10px;
+}
+
+.multiplayer-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.multiplayer-info {
+    flex: 1;
+}
+
+.multiplayer-info strong {
+    display: block;
+    color: var(--dashboard-text);
+    font-size: 0.85rem;
+}
+
+.multiplayer-info p {
+    color: var(--dashboard-text-secondary);
+    font-size: 0.73rem;
+}
+
+.invite-button {
+    padding: 9px 14px;
+
+    color: var(--dashboard-text);
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 8px;
+
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.invite-button span {
+    margin-left: 7px;
+}
+
+
+/* =========================================
+   SUGGESTED STARTERS
+========================================= */
+
+.suggestions {
+    margin-top: 18px;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.suggestions-label {
+    margin-right: 3px;
+
+    color: #E5ECF8;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.suggestion-button {
+    padding: 8px 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--dashboard-text);
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 8px;
+
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   CHAT COMPOSER
+========================================= */
+
+.chat-composer {
+    min-height: 48px;
+    margin-top: 13px;
+    padding: 5px;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 11px;
+
+    box-shadow: 0 5px 20px var(--dashboard-shadow);
+    transition: var(--theme-transition);
+}
+
+.chat-composer input {
+    min-width: 0;
+    flex: 1;
+    padding: 9px 11px;
+
+    color: var(--dashboard-text);
+    background: transparent;
+    border: none;
+    outline: none;
+
+    font-size: 0.8rem;
+}
+
+.chat-composer input::placeholder {
+    color: var(--dashboard-text-secondary);
+}
+
+.mic-button {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+
+    color: var(--dashboard-accent);
+    background: var(--dashboard-surface-secondary);
+    border: none;
+    border-radius: 8px;
+}
+
+.send-button {
+    height: 35px;
+    padding: 0 15px;
+
+    flex-shrink: 0;
+
+    color: #FFFFFF;
+    background: var(--dashboard-accent);
+    border: none;
+    border-radius: 8px;
+
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.send-button:hover {
+    background: var(--dashboard-accent-hover);
+}
+
+.send-button span {
+    margin-left: 5px;
+    font-size: 0.95rem;
+}
+
+
+/* =========================================
+   SAFETY DISCLAIMER
+========================================= */
+
+.safety-note {
+    width: fit-content;
+    margin: 10px auto 0;
+    padding: 5px 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--dashboard-text);
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 30px;
+
+    font-size: 0.65rem;
+    transition: var(--theme-transition);
+}
+
+
+/* =========================================
+   NAVBAR AUTHENTICATION STATES
+========================================= */
+
+.guest-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-left: 0;
+}
+
+/* Respect the hidden attribute */
+.guest-actions[hidden] {
+    display: none;
+}
+
+.profile-button {
+    width: 38px;
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--dashboard-accent);
+    color: #FFFFFF;
+
+    border: 2px solid var(--dashboard-border);
+    border-radius: 50%;
+
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.profile-button:hover {
+    background: var(--dashboard-accent-hover);
+}
+
+/* Respect the hidden attribute */
+.profile-button[hidden] {
+    display: none;
+}
+
+
+/* =========================================
+   DARK THEME ADJUSTMENTS
+========================================= */
+
+:root[data-theme="dark"] body {
+    background:
+        radial-gradient(
+            circle at 90% 15%,
+            rgba(102, 133, 181, 0.16),
+            transparent 38%
+        ),
+        linear-gradient(
+            115deg,
+            #111C2F 0%,
+            #18263D 48%,
+            #263B5A 100%
+        );
+
+    background-attachment: fixed;
+}
+
+:root[data-theme="dark"] .mood-option {
+    background: #263650;
+    border-color: transparent;
+}
+
+:root[data-theme="dark"] .mood-option:hover {
+    background: #344B70;
+    border-color: var(--dashboard-accent);
+}
+
+:root[data-theme="dark"] .companion-name strong {
+    color: var(--dashboard-text);
+}
+
+:root[data-theme="dark"] .suggestions-label {
+    color: var(--dashboard-text);
+}
+
+:root[data-theme="dark"] .mascot {
+    background: rgba(237, 242, 252, 0.95);
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        padding: 10px 16px;
+    }
+
+    .brand-text small {
+        display: none;
+    }
+
+    .nav-actions {
+        gap: 10px;
+    }
+
+    .guest-actions {
+        gap: 10px;
+    }
+
+    .urgent-button {
+        display: none;
+    }
+
+    .dashboard {
+        width: min(100% - 28px, 1024px);
+        margin-top: 20px;
+    }
+
+    .welcome-banner {
+        min-height: 175px;
+        padding: 23px 20px;
+    }
+
+    .mascot-area {
+        width: 125px;
+        height: 125px;
+    }
+
+    .mascot {
+        width: 85px;
+        height: 85px;
+    }
+
+    .mascot-orbit {
+        width: 110px;
+        height: 100px;
+    }
+
+    .orbit-two {
+        width: 125px;
+    }
+
+    .mood-card {
+        padding: 19px 15px 15px;
+    }
+
+    .mood-card h2 {
+        font-size: 1.4rem;
+    }
+
+    .mood-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .multiplayer-card {
+        flex-wrap: wrap;
+    }
+
+    .invite-button {
+        margin-left: auto;
+    }
+
+    .suggestions-label {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 450px) {
+
+    .welcome-banner {
+        min-height: 160px;
+    }
+
+    .welcome-content h1 {
+        font-size: 1.55rem;
+    }
+
+    .welcome-content p {
+        max-width: 210px;
+        font-size: 0.76rem;
+    }
+
+    .mascot-area {
+        width: 95px;
+        height: 110px;
+    }
+
+    .mascot {
+        width: 75px;
+        height: 75px;
+    }
+
+    .mascot-orbit {
+        width: 95px;
+        height: 85px;
+    }
+
+    .orbit-two {
+        width: 105px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .secondary-button {
+        padding: 7px 9px;
+        font-size: 0.66rem;
+    }
+
+    .mood-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mood-option:last-child {
+        grid-column: span 2;
+    }
+
+    .multiplayer-card {
+        padding: 12px;
+    }
+
+    .multiplayer-info p {
+        font-size: 0.67rem;
+    }
+
+    .invite-button {
+        width: 100%;
+    }
+
+    .suggestion-button {
+        font-size: 0.66rem;
+    }
+
+    .safety-note {
+        max-width: 100%;
+        text-align: center;
+        font-size: 0.59rem;
+    }
+}
+
+/* =========================================
+   PROFILE DROPDOWN
+========================================= */
+
+.profile-container {
+    position: relative;
+}
+
+.profile-dropdown {
+    width: 225px;
+    padding: 8px;
+
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 1000;
+
+    background: var(--dashboard-surface);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 12px;
+
+    box-shadow: 0 12px 35px var(--dashboard-shadow);
+    color: var(--dashboard-text);
+}
+
+.profile-dropdown[hidden] {
+    display: none;
+}
+
+.profile-menu-item {
+    width: 100%;
+    padding: 11px 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: var(--dashboard-text);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.profile-menu-item:hover {
+    color: var(--dashboard-text);
+    background: var(--dashboard-surface-secondary);
+}
+
+.profile-menu-divider {
+    height: 1px;
+    margin: 6px 0;
+    background: var(--dashboard-border);
+}
+
+.appearance-section {
+    padding: 9px 10px;
+}
+
+.appearance-label {
+    display: block;
+    margin-bottom: 9px;
+
+    color: var(--dashboard-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.theme-options {
+    display: flex;
+    gap: 7px;
+}
+
+.theme-option {
+    flex: 1;
+    padding: 8px 5px;
+
+    color: var(--dashboard-text);
+    background: var(--dashboard-surface-secondary);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 7px;
+
+    font-size: 0.72rem;
+    transition: var(--theme-transition);
+}
+
+.theme-option:hover {
+    border-color: var(--dashboard-accent);
+}
+
+.theme-option.active {
+    color: #FFFFFF;
+    background: var(--dashboard-accent);
+    border-color: var(--dashboard-accent);
+}
+
+.logout-button {
+    color: #D45B65;
+}
+
+.logout-button:hover {
+    color: #C34250;
+    background: rgba(212, 91, 101, 0.1);
+}

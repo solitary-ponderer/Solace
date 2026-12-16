@@ -1,0 +1,538 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- =========================================
+         BASIC DOCUMENT INFORMATION
+    ========================================== -->
+
+    <!-- Character encoding and responsive viewport -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Page title -->
+    <title>SOLACE | A little less alone.</title>
+
+    <!-- Search engine and author metadata -->
+    <meta name="description" content="A safe space to connect, share, and feel less alone.">
+    <meta name="author" content="SOLACE Team">
+    <meta name="developer" content="Arkonil Sarkar">
+    <meta name="robots" content="index, follow">
+
+
+    <!-- =========================================
+         BROWSER APPEARANCE
+    ========================================== -->
+
+    <meta name="theme-color" content="#18263D">
+    <meta name="color-scheme" content="light dark">
+
+
+    <!-- =========================================
+         OPEN GRAPH / SOCIAL MEDIA
+    ========================================== -->
+
+    <meta property="og:title" content="SOLACE | A little less alone.">
+    <meta property="og:description" content="A safe space to connect, share, and feel less alone.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SOLACE">
+    <meta property="og:image" content="/assets/solace-preview.png">
+
+
+    <!-- =========================================
+         TWITTER / X PREVIEW
+    ========================================== -->
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SOLACE | A little less alone.">
+    <meta name="twitter:description" content="A safe space to connect, share, and feel less alone.">
+    <meta name="twitter:image" content="/assets/solace-preview.png">
+
+
+    <!-- =========================================
+         FAVICON
+    ========================================== -->
+
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+
+
+    <!-- =========================================
+         GOOGLE FONTS
+         Manrope - Headings and brand elements
+         Inter - Body text and interface elements
+    ========================================== -->
+
+    <!-- Establish early connections to Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Load Manrope and Inter font families -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+
+    <!-- =========================================
+         STYLESHEETS
+    ========================================== -->
+
+    <!-- Global SOLACE design system -->
+    <link rel="stylesheet" href="/styles/main.css">
+
+    <!-- Dashboard-specific styles -->
+    <link rel="stylesheet" href="/styles/dashboard.css">
+
+</head>
+
+<body>
+
+    <!-- =========================================
+         HOMEPAGE CONTENT
+    ========================================== -->
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="/" class="brand">
+
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+            </div>
+
+            <div class="brand-text">
+                <span>Support chat</span>
+                <small>AI companion for emotional support</small>
+            </div>
+
+        </a>
+
+
+        <!-- NAVIGATION ACTIONS -->
+        <nav class="nav-actions">
+
+            <!-- Urgent help -->
+            <button class="urgent-button" type="button">
+                <span>◎</span>
+                Get urgent help
+            </button>
+
+
+            <!-- Visible to guests -->
+            <div class="guest-actions" id="guest-actions">
+
+                <a href="/pages/login.html" class="login-link">
+                    Log in
+                </a>
+
+                <a href="/pages/register.html" class="signup-button">
+                    Sign up
+                </a>
+
+            </div>
+
+
+            <!-- Visible to authenticated users -->
+            <div class="profile-container" id="profile-container">
+
+                <button
+                    class="profile-button"
+                    id="profile-button"
+                    type="button"
+                    aria-label="Open profile menu"
+                    aria-expanded="false"
+                    aria-controls="profile-dropdown"
+                    hidden
+                >
+                    <span>U</span>
+                </button>
+
+
+                <!-- PROFILE DROPDOWN -->
+                <div
+                    class="profile-dropdown"
+                    id="profile-dropdown"
+                    hidden
+                >
+
+                    <!-- Profile -->
+                    <a
+                        href="#"
+                        class="profile-menu-item"
+                        id="profile-link"
+                    >
+                        <span>♙</span>
+                        Profile
+                    </a>
+
+
+                    <div class="profile-menu-divider"></div>
+
+
+                    <!-- Appearance -->
+                    <div class="appearance-section">
+
+                        <span class="appearance-label">
+                            Appearance
+                        </span>
+
+                        <div class="theme-options">
+
+                            <button
+                                class="theme-option"
+                                id="light-theme-button"
+                                type="button"
+                                data-theme-choice="light"
+                            >
+                                ☀ Light
+                            </button>
+
+                            <button
+                                class="theme-option"
+                                id="dark-theme-button"
+                                type="button"
+                                data-theme-choice="dark"
+                            >
+                                ☾ Dark
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="profile-menu-divider"></div>
+
+
+                    <!-- Log out -->
+                    <button
+                        class="profile-menu-item logout-button"
+                        id="logout-button"
+                        type="button"
+                    >
+                        <span>↪</span>
+                        Log out
+                    </button>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <!-- =========================================
+         DASHBOARD
+    ========================================== -->
+
+    <main class="dashboard">
+
+        <!-- =====================================
+             WELCOME BANNER
+        ====================================== -->
+
+        <section class="welcome-banner">
+
+            <div class="welcome-content">
+
+                <span class="eyebrow">
+                    <span>✦</span> A MOMENT FOR YOU
+                </span>
+
+                <h1>A little room to breathe.</h1>
+
+                <p>Whatever's on your mind, you can start here.</p>
+
+            </div>
+
+
+            <!-- Temporary mascot illustration -->
+            <div class="mascot-area">
+
+                <div class="mascot-orbit orbit-one"></div>
+                <div class="mascot-orbit orbit-two"></div>
+
+                <div class="mascot">
+
+                    <svg viewBox="0 0 120 120" fill="none">
+
+                        <path
+                            d="M28 42 25 15 47 29M92 42 95 15 73 29"
+                            stroke="#52688E"
+                            stroke-width="3"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+
+                        <path
+                            d="M25 49C25 25 42 17 60 17S95 25 95 49V78C95 96 79 106 60 106S25 96 25 78V49Z"
+                            fill="#E9EDF9"
+                            stroke="#52688E"
+                            stroke-width="2.5"
+                        />
+
+                        <circle
+                            cx="44"
+                            cy="59"
+                            r="12"
+                            fill="#C9D5EB"
+                            stroke="#52688E"
+                            stroke-width="2"
+                        />
+
+                        <circle
+                            cx="76"
+                            cy="59"
+                            r="12"
+                            fill="#C9D5EB"
+                            stroke="#52688E"
+                            stroke-width="2"
+                        />
+
+                        <circle cx="44" cy="59" r="5" fill="#344B70"/>
+                        <circle cx="76" cy="59" r="5" fill="#344B70"/>
+
+                        <path
+                            d="M56 73 60 77 64 73"
+                            stroke="#52688E"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+
+                        <path
+                            d="M42 88Q60 98 78 88"
+                            stroke="#52688E"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                        />
+
+                    </svg>
+
+                </div>
+
+                <span class="mascot-star star-one">✦</span>
+                <span class="mascot-star star-two">✧</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             COMPANION SECTION
+        ====================================== -->
+
+        <section class="companion-section">
+
+            <div class="section-heading">
+
+                <div class="companion-identity">
+
+                    <div class="companion-avatar">✦</div>
+
+                    <div class="companion-name">
+                        <strong>Solace</strong>
+                        <span class="ai-label">AI</span>
+                    </div>
+
+                </div>
+
+                <button class="secondary-button" type="button">
+                    <span>↻</span>
+                    Switch mascot
+                </button>
+
+            </div>
+
+
+            <!-- =================================
+                 MOOD CARD
+            ================================== -->
+
+            <div class="mood-card">
+
+                <h2>How are you feeling right now?</h2>
+
+                <p>
+                    Choose a mood that feels close, or tell me in your own words.
+                </p>
+
+                <div class="mood-options">
+
+                    <button class="mood-option" type="button">
+                        <span class="mood-icon">☹</span>
+                        <span>Really low</span>
+                    </button>
+
+                    <button class="mood-option" type="button">
+                        <span class="mood-icon">☹</span>
+                        <span>A bit down</span>
+                    </button>
+
+                    <button class="mood-option" type="button">
+                        <span class="mood-icon">☻</span>
+                        <span>Okay</span>
+                    </button>
+
+                    <button class="mood-option" type="button">
+                        <span class="mood-icon">☺</span>
+                        <span>Pretty good</span>
+                    </button>
+
+                    <button class="mood-option" type="button">
+                        <span class="mood-icon">☺</span>
+                        <span>Great</span>
+                    </button>
+
+                </div>
+
+                <button class="skip-button" type="button">
+                    Skip for now →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             MULTIPLAYER CARD
+        ====================================== -->
+
+        <section class="multiplayer-card">
+
+            <div class="multiplayer-icon">
+
+                <svg viewBox="0 0 24 24" fill="none">
+
+                    <path
+                        d="M16 20V18C16 15.8 14.2 14 12 14H7C4.8 14 3 15.8 3 18V20"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                    />
+
+                    <circle
+                        cx="9.5"
+                        cy="7"
+                        r="3.5"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                    />
+
+                    <path
+                        d="M17 4.5C18.7 5 20 6.5 20 8.5C20 10.5 18.7 12 17 12.5M18 14.5C20 15.2 21 16.5 21 18.5V20"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                    />
+
+                </svg>
+
+            </div>
+
+            <div class="multiplayer-info">
+                <strong>Multiplayer</strong>
+                <p>Check in together with someone you trust.</p>
+            </div>
+
+            <button class="invite-button" type="button">
+                Invite someone <span>→</span>
+            </button>
+
+        </section>
+
+
+        <!-- =====================================
+             SUGGESTED STARTERS
+        ====================================== -->
+
+        <section class="suggestions">
+
+            <span class="suggestions-label">
+                NOT SURE WHERE TO START?
+            </span>
+
+            <button class="suggestion-button" type="button">
+                <span>▢</span>
+                Talk through my day
+            </button>
+
+            <button class="suggestion-button" type="button">
+                <span>♧</span>
+                Try a grounding exercise
+            </button>
+
+        </section>
+
+
+        <!-- =====================================
+             MESSAGE COMPOSER
+        ====================================== -->
+
+        <section class="chat-composer">
+
+            <input
+                type="text"
+                placeholder="Write a message..."
+                aria-label="Write a message"
+            >
+
+            <button
+                class="mic-button"
+                type="button"
+                aria-label="Voice input"
+            >
+                ♩
+            </button>
+
+            <button class="send-button" type="button">
+                Send <span>↑</span>
+            </button>
+
+        </section>
+
+
+        <!-- =====================================
+             SAFETY DISCLAIMER
+        ====================================== -->
+
+        <footer class="safety-note">
+            <span>ⓘ</span>
+            Solace offers AI support, not therapy or emergency care.
+        </footer>
+
+    </main>
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <!-- Supabase JavaScript SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Shared Supabase client initialisation -->
+    <script src="/scripts/supabase.js"></script>
+
+    <!-- Dashboard authentication and navbar -->
+    <script src="/scripts/dashboard.js"></script>
+
+    <!-- Profile dropdown, theme switching and logout -->
+    <script src="/scripts/profile-menu.js"></script>
+
+</body>
+
+</html>

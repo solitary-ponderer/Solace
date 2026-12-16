@@ -1,0 +1,204 @@
+
+/*
+ * SOLACE - Authentication Styles
+ * Shared styling for login and registration pages.
+ */
+
+/* =========================================
+   AUTHENTICATION LAYOUT
+========================================= */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(102, 133, 181, 0.15),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 80%,
+            rgba(145, 169, 206, 0.10),
+            transparent 35%
+        ),
+        var(--midnight-navy);
+}
+
+/* =========================================
+   AUTHENTICATION CARD
+========================================= */
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 45px 40px;
+
+    background: rgba(52, 75, 112, 0.35);
+    border: 1px solid rgba(145, 169, 206, 0.18);
+    border-radius: 18px;
+
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(12px);
+}
+
+/* =========================================
+   BRANDING
+========================================= */
+
+.brand {
+    display: inline-block;
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: var(--mist-white);
+}
+
+.tagline {
+    margin-top: 2px;
+    color: var(--periwinkle);
+    font-size: 0.85rem;
+}
+
+/* =========================================
+   AUTHENTICATION HEADING
+========================================= */
+
+.auth-heading {
+    margin: 35px 0 28px;
+}
+
+.auth-heading h1 {
+    font-size: 1.9rem;
+    margin-bottom: 8px;
+}
+
+.auth-heading p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+/* =========================================
+   FORM ELEMENTS
+========================================= */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--mist-white);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px 15px;
+
+    background: rgba(24, 38, 61, 0.8);
+    border: 1px solid rgba(145, 169, 206, 0.25);
+    border-radius: 9px;
+
+    color: var(--pure-white);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-group input::placeholder {
+    color: #8193AE;
+}
+
+.form-group input:focus {
+    border-color: var(--periwinkle);
+    box-shadow: 0 0 0 3px rgba(145, 169, 206, 0.12);
+}
+
+
+/* =========================================
+   AUTHENTICATION BUTTONS
+   Shared styling for login and registration.
+========================================= */
+
+#login-button,
+#register-button {
+    width: 100%;
+    padding: 13px;
+
+    background: var(--periwinkle);
+    border: none;
+    border-radius: 9px;
+
+    color: var(--midnight-navy);
+    font-size: 0.95rem;
+    font-weight: 700;
+
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+/* Hover effect */
+#login-button:hover,
+#register-button:hover {
+    background: var(--mist-white);
+    transform: translateY(-1px);
+}
+
+/* Disabled state */
+#login-button:disabled,
+#register-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* =========================================
+   AUTHENTICATION MESSAGES
+========================================= */
+
+.auth-message {
+    min-height: 20px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: var(--periwinkle);
+}
+
+/* =========================================
+   PAGE SWITCH LINK
+========================================= */
+
+.auth-switch {
+    margin-top: 25px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.auth-switch a {
+    margin-left: 4px;
+    font-weight: 600;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 480px) {
+
+    .auth-card {
+        padding: 35px 25px;
+    }
+
+    .auth-heading h1 {
+        font-size: 1.65rem;
+    }
+
+}

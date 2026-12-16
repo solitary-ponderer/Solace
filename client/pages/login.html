@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- =========================================
+         BASIC DOCUMENT INFORMATION
+    ========================================== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | SOLACE</title>
+
+    <meta name="description" content="Welcome back to SOLACE. A little less alone.">
+    <meta name="author" content="SOLACE Team">
+    <meta name="developer" content="Arkonil Sarkar">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Browser Appearance -->
+    <meta name="theme-color" content="#18263D">
+    <meta name="color-scheme" content="dark">
+
+    <!-- =========================================
+         FONTS
+    ========================================== -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- =========================================
+         STYLESHEETS
+    ========================================== -->
+    <link rel="stylesheet" href="../styles/main.css">
+    <link rel="stylesheet" href="../styles/auth.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="../assets/favicon.png">
+</head>
+
+<body>
+
+    <!-- =========================================
+         LOGIN SECTION
+    ========================================== -->
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <!-- Brand -->
+            <a href="../index.html" class="brand">solace.</a>
+            <p class="tagline">A little less alone.</p>
+
+            <!-- Heading -->
+            <div class="auth-heading">
+                <h1>Welcome back.</h1>
+                <p>We're glad you're here.</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form">
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <!-- Authentication Feedback -->
+                <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+
+                <!-- Submit -->
+                <button type="submit" id="login-button">
+                    Sign in
+                </button>
+
+            </form>
+
+            <!-- Registration Link -->
+            <p class="auth-switch">
+                New to SOLACE?
+                <a href="register.html">Create an account</a>
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../scripts/supabase.js"></script>
+    <script src="../scripts/auth.js"></script>
+
+</body>
+</html>

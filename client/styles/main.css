@@ -1,0 +1,213 @@
+
+/*
+ * SOLACE - Global Styles
+ * Design system, shared styling and theme variables.
+ */
+
+
+/* =========================================
+   ROOT VARIABLES
+   Default theme: Dark
+========================================= */
+
+:root {
+
+    /* Brand colours */
+    --midnight-navy: #18263D;
+    --slate-blue: #344B70;
+    --muted-blue: #6685B5;
+    --periwinkle: #91A9CE;
+    --mist-white: #E6EDF8;
+    --pure-white: #FFFFFF;
+
+    /* Global theme */
+    --background: var(--midnight-navy);
+    --text-primary: var(--mist-white);
+    --text-secondary: #AAB9D0;
+
+    /* Dashboard theme */
+    --dashboard-background: #344B70;
+    --dashboard-surface: #FFFFFF;
+    --dashboard-surface-secondary: #F0F3F9;
+
+    --dashboard-text: #26364F;
+    --dashboard-text-secondary: #68758A;
+
+    --dashboard-border: #DCE4F0;
+    --dashboard-accent: #344B70;
+    --dashboard-accent-hover: #18263D;
+
+    --dashboard-navbar: rgba(248, 250, 255, 0.96);
+    --dashboard-banner-start: #1C2C46;
+    --dashboard-banner-middle: #344B70;
+    --dashboard-banner-end: #DCE6F5;
+
+    --dashboard-shadow: rgba(19, 34, 58, 0.08);
+
+    /* Typography */
+    --font-heading: 'Manrope', sans-serif;
+    --font-body: 'Inter', sans-serif;
+
+    /* Theme transition */
+    --theme-transition: background-color 0.25s ease,
+                        color 0.25s ease,
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease;
+}
+
+
+/* =========================================
+   LIGHT THEME
+========================================= */
+
+:root[data-theme="light"] {
+
+    color-scheme: light;
+
+    --background: #E6EDF8;
+    --text-primary: #26364F;
+    --text-secondary: #68758A;
+
+    --dashboard-background: #E6EDF8;
+    --dashboard-surface: #FFFFFF;
+    --dashboard-surface-secondary: #EEF2F9;
+
+    --dashboard-text: #26364F;
+    --dashboard-text-secondary: #68758A;
+
+    --dashboard-border: #DCE4F0;
+    --dashboard-accent: #344B70;
+    --dashboard-accent-hover: #18263D;
+
+    --dashboard-navbar: rgba(248, 250, 255, 0.96);
+
+    --dashboard-banner-start: #1C2C46;
+    --dashboard-banner-middle: #344B70;
+    --dashboard-banner-end: #DCE6F5;
+
+    --dashboard-shadow: rgba(19, 34, 58, 0.08);
+}
+
+
+/* =========================================
+   DARK THEME
+========================================= */
+
+:root[data-theme="dark"] {
+
+    color-scheme: dark;
+
+    --background: #111C2F;
+    --text-primary: #E6EDF8;
+    --text-secondary: #AAB9D0;
+
+    --dashboard-background: #111C2F;
+    --dashboard-surface: #1B2940;
+    --dashboard-surface-secondary: #263650;
+
+    --dashboard-text: #E6EDF8;
+    --dashboard-text-secondary: #AAB9D0;
+
+    --dashboard-border: #344B70;
+    --dashboard-accent: #91A9CE;
+    --dashboard-accent-hover: #B6C8E5;
+
+    --dashboard-navbar: rgba(20, 32, 52, 0.97);
+
+    --dashboard-banner-start: #101A2C;
+    --dashboard-banner-middle: #1B2B45;
+    --dashboard-banner-end: #344B70;
+
+    --dashboard-shadow: rgba(0, 0, 0, 0.2);
+}
+
+
+/* =========================================
+   RESET
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =========================================
+   HTML AND BODY
+========================================= */
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+
+    background-color: var(--background);
+    color: var(--text-primary);
+
+    font-family: var(--font-body);
+    line-height: 1.6;
+
+    transition: var(--theme-transition);
+}
+
+
+/* =========================================
+   TYPOGRAPHY
+========================================= */
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+    line-height: 1.2;
+}
+
+
+/* =========================================
+   LINKS
+========================================= */
+
+a {
+    color: var(--periwinkle);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--pure-white);
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+
+/* =========================================
+   FORM ELEMENTS
+========================================= */
+
+input,
+textarea,
+select {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+
+/* =========================================
+   SELECTION
+========================================= */
+
+::selection {
+    background-color: var(--muted-blue);
+    color: var(--pure-white);
+}
