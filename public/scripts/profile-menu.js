@@ -1,7 +1,7 @@
 
 /*
  * SOLACE - Profile Menu
- * Handles profile dropdown, global theme switching and logout.
+ * Handles profile dropdown, theme switching and logout.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -9,8 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const profileButton = document.getElementById("profile-button");
     const profileDropdown = document.getElementById("profile-dropdown");
 
-    const lightButton = document.getElementById("light-theme-button");
-    const darkButton = document.getElementById("dark-theme-button");
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeToggleThumb = themeToggle?.querySelector(".theme-toggle-thumb");
 
     const logoutButton = document.getElementById("logout-button");
 
@@ -30,18 +30,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
         localStorage.setItem("solace-theme", theme);
 
-        // Update active state of theme buttons
-        lightButton?.classList.toggle("active", theme === "light");
-        darkButton?.classList.toggle("active", theme === "dark");
+        // Update the theme toggle appearance
+        if (themeToggle) {
+            const isLightTheme = theme === "light";
+
+            themeToggle.setAttribute("aria-checked", String(isLightTheme));
+
+            themeToggle.setAttribute(
+                "aria-label",
+                isLightTheme
+                    ? "Switch to dark theme"
+                    : "Switch to light theme"
+            );
+        }
+
+        // Update the icon inside the toggle
+        if (themeToggleThumb) {
+            themeToggleThumb.textContent =
+                theme === "light" ? "☀" : "☾";
+        }
 
         console.log(`SOLACE theme changed to ${theme}.`);
     }
 
 
     // Load the saved theme, defaulting to dark mode
-    const savedTheme = localStorage.getItem("solace-theme") || "dark";
+    const savedTheme = localStorage.getItem("solace-theme");
 
-    applyTheme(savedTheme);
+    applyTheme(savedTheme === "light" ? "light" : "dark");
 
 
     // =========================================
@@ -49,12 +65,16 @@ document.addEventListener("DOMContentLoaded", () => {
     // Accessible to guests and authenticated users
     // =========================================
 
-    lightButton?.addEventListener("click", () => {
-        applyTheme("light");
-    });
+    themeToggle?.addEventListener("click", () => {
 
-    darkButton?.addEventListener("click", () => {
-        applyTheme("dark");
+        const currentTheme =
+            document.documentElement.getAttribute("data-theme") || "dark";
+
+        const newTheme =
+            currentTheme === "dark" ? "light" : "dark";
+
+        applyTheme(newTheme);
+
     });
 
 
@@ -76,6 +96,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
 
+    // Close the dropdown
+    function closeProfileDropdown() {
+
+        if (!profileDropdown) return;
+
+        profileDropdown.hidden = true;
+
+        profileButton?.setAttribute("aria-expanded", "false");
+
+    }
+
+
     // Close dropdown when clicking outside
     document.addEventListener("click", (event) => {
 
@@ -85,9 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
             !event.target.closest("#profile-container")
         ) {
 
-            profileDropdown.hidden = true;
-
-            profileButton?.setAttribute("aria-expanded", "false");
+            closeProfileDropdown();
 
         }
 
@@ -99,9 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (event.key === "Escape" && profileDropdown) {
 
-            profileDropdown.hidden = true;
-
-            profileButton?.setAttribute("aria-expanded", "false");
+            closeProfileDropdown();
 
         }
 

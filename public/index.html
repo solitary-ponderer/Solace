@@ -43,6 +43,7 @@
         })();
     </script>
 
+
     <!-- =========================================
          OPEN GRAPH / SOCIAL MEDIA
     ========================================== -->
@@ -135,6 +136,7 @@
 
 
         <!-- NAVIGATION ACTIONS -->
+
         <nav class="nav-actions">
 
             <!-- Urgent help -->
@@ -143,54 +145,21 @@
                 Get urgent help
             </button>
 
-
-            <!-- Visible to guests -->
+            <!-- Guest navigation -->
             <div class="guest-actions" id="guest-actions">
 
                 <a href="/pages/login.html" class="login-link">
-                    Log in
+                    Sign in
                 </a>
 
                 <a href="/pages/register.html" class="signup-button">
-                    Sign up
+                    Register
                 </a>
 
             </div>
 
-
-            <!-- =====================================
-                 GLOBAL THEME SWITCHER
-                 Accessible to guests and authenticated users
-            ====================================== -->
-
-            <div class="appearance-section" id="appearance-section">
-
-                <div class="theme-options">
-
-                    <button
-                        class="theme-option"
-                        id="light-theme-button"
-                        type="button"
-                        data-theme-choice="light"
-                    >
-                        ☀ Light
-                    </button>
-
-                    <button
-                        class="theme-option"
-                        id="dark-theme-button"
-                        type="button"
-                        data-theme-choice="dark"
-                    >
-                        ☾ Dark
-                    </button>
-
-                </div>
-
-            </div>
-
-
-            <!-- Visible to authenticated users -->
+            <!-- PROFILE CONTAINER -->
+            <!-- Visible to guests and authenticated users -->
             <div class="profile-container" id="profile-container">
 
                 <button
@@ -200,11 +169,9 @@
                     aria-label="Open profile menu"
                     aria-expanded="false"
                     aria-controls="profile-dropdown"
-                    hidden
                 >
                     <span>U</span>
                 </button>
-
 
                 <!-- PROFILE DROPDOWN -->
                 <div
@@ -213,29 +180,93 @@
                     hidden
                 >
 
-                    <!-- Profile -->
-                    <a
-                        href="#"
-                        class="profile-menu-item"
-                        id="profile-link"
+                    <!-- GUEST MENU -->
+                    <div
+                        class="guest-profile-actions"
+                        id="guest-profile-actions"
+                        hidden
                     >
-                        <span>♙</span>
-                        Profile
-                    </a>
 
+                        <a
+                            href="/pages/login.html"
+                            class="profile-menu-item"
+                            id="guest-login-link"
+                        >
+                            <span>↪</span>
+                            Sign in
+                        </a>
 
-                    <div class="profile-menu-divider"></div>
+                        <a
+                            href="/pages/register.html"
+                            class="profile-menu-item"
+                            id="guest-register-link"
+                        >
+                            <span>♙</span>
+                            Register
+                        </a>
 
+                        <div class="profile-menu-divider"></div>
 
-                    <!-- Log out -->
-                    <button
-                        class="profile-menu-item logout-button"
-                        id="logout-button"
-                        type="button"
+                    </div>
+
+                    <!-- AUTHENTICATED PROFILE ACTION -->
+                    <div
+                        class="authenticated-profile-actions"
+                        id="authenticated-profile-actions"
+                        hidden
                     >
-                        <span>↪</span>
-                        Log out
-                    </button>
+
+                        <a
+                            href="#"
+                            class="profile-menu-item"
+                            id="profile-link"
+                        >
+                            <span>♙</span>
+                            Profile
+                        </a>
+
+                        <div class="profile-menu-divider"></div>
+
+                    </div>
+
+                    <!-- APPEARANCE SETTINGS -->
+                    <!-- Available to guests and authenticated users -->
+                    <div class="appearance-section" id="appearance-section">
+
+                        <span class="appearance-label">Change theme</span>
+
+                        <button
+                            class="theme-toggle"
+                            id="theme-toggle"
+                            type="button"
+                            role="switch"
+                            aria-checked="false"
+                            aria-label="Switch to light theme"
+                        >
+                            <span class="theme-toggle-thumb" aria-hidden="true">☾</span>
+                        </button>
+
+                    </div>
+
+                    <!-- LOGOUT -->
+                    <div
+                        class="authenticated-profile-actions"
+                        id="authenticated-logout-actions"
+                        hidden
+                    >
+
+                        <div class="profile-menu-divider"></div>
+
+                        <button
+                            class="profile-menu-item logout-button"
+                            id="logout-button"
+                            type="button"
+                        >
+                            <span>↪</span>
+                            Log out
+                        </button>
+
+                    </div>
 
                 </div>
 

@@ -1,3 +1,4 @@
+
 /*
  * =========================================
  * SOLACE - DASHBOARD
@@ -6,8 +7,10 @@
  * Responsibilities:
  * 1. Initialise the shared Supabase client.
  * 2. Manage guest and authenticated navbar states.
- * 3. Listen for authentication changes.
- * 4. Notify other modules when authentication changes.
+ * 3. Keep the profile icon visible for everyone.
+ * 4. Display the appropriate profile dropdown menu.
+ * 5. Listen for authentication changes.
+ * 6. Notify other modules when authentication changes.
  *
  * Profile loading and onboarding are handled
  * separately by profile.js and onboarding.js.
@@ -22,8 +25,12 @@
 document.addEventListener("DOMContentLoaded", async () => {
 
     const guestActions = document.getElementById("guest-actions");
+
     const profileButton = document.getElementById("profile-button");
 
+    const guestProfileActions = document.getElementById("guest-profile-actions");
+
+    const authenticatedProfileActions = document.querySelectorAll(".authenticated-profile-actions");
 
     // =========================================
     // 02. UPDATE NAVBAR
@@ -33,13 +40,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const isLoggedIn = Boolean(session);
 
+        // Keep the profile icon visible for everyone.
+        if (profileButton) {
+            profileButton.hidden = false;
+        }
+
+        // Show standalone guest actions only when logged out.
         if (guestActions) {
             guestActions.hidden = isLoggedIn;
         }
 
-        if (profileButton) {
-            profileButton.hidden = !isLoggedIn;
+        // Show the appropriate dropdown menu.
+        if (guestProfileActions) {
+            guestProfileActions.hidden = isLoggedIn;
         }
+
+        authenticatedProfileActions.forEach((element) => {
+            element.hidden = !isLoggedIn;
+        });
 
         console.log(
             isLoggedIn
@@ -69,7 +87,17 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
     // =========================================
-    // 04. INITIALISE SUPABASE
+    // 04. SET INITIAL GUEST STATE
+    // =========================================
+
+    // Display the guest menu while Supabase
+    // checks whether an existing session exists.
+
+    updateNavbar(null);
+
+
+    // =========================================
+    // 05. INITIALISE SUPABASE
     // =========================================
 
     try {
@@ -78,7 +106,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
         // =========================================
-        // 05. AUTHENTICATION STATE LISTENER
+        // 06. AUTHENTICATION STATE LISTENER
         // =========================================
 
         client.auth.onAuthStateChange((event, session) => {
@@ -94,7 +122,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
         // =========================================
-        // 06. CHECK CURRENT SESSION
+        // 07. CHECK CURRENT SESSION
         // =========================================
 
         const {

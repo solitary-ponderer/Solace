@@ -944,23 +944,6 @@ body {
         text-align: center;
         font-size: 0.59rem;
     }
-
-    .appearance-section {
-    gap: 5px;
-    }
-
-    .appearance-label {
-        display: none;
-    }
-
-    .theme-options {
-        gap: 4px;
-    }
-
-    .theme-option {
-        padding: 7px 8px;
-        font-size: 0.66rem;
-    }
 }
 
 /* =========================================
@@ -1029,59 +1012,88 @@ body {
 .appearance-section {
     display: flex;
     align-items: center;
-    gap: 10px;
-
-    padding: 0;
-
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 10px;
     flex-shrink: 0;
 }
 
 .appearance-label {
     display: block;
-
-    color: var(--dashboard-text-secondary);
-    font-size: 0.72rem;
+    color: var(--dashboard-text);
+    font-size: 0.78rem;
     font-weight: 600;
 }
 
-.theme-options {
+/* Theme toggle button */
+.theme-toggle {
+    position: relative;
+    width: 48px;
+    height: 27px;
+    padding: 3px;
     display: flex;
     align-items: center;
-    gap: 6px;
-}
-
-.theme-option {
-    padding: 8px 11px;
-
-    color: var(--dashboard-text);
-    background: var(--dashboard-surface-secondary);
+    background: #344B70;
     border: 1px solid var(--dashboard-border);
-    border-radius: 8px;
-
-    font-size: 0.72rem;
-    font-weight: 600;
-
-    white-space: nowrap;
-
-    transition: var(--theme-transition);
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background 0.3s ease;
 }
 
-.theme-option:hover {
-    border-color: var(--dashboard-accent);
+/* Circular sliding thumb */
+.theme-toggle-thumb {
+    width: 21px;
+    height: 21px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    left: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    color: #344B70;
+    font-size: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.18);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), color .3s ease;
 }
 
-.theme-option.active {
-    color: #FFFFFF;
-    background: var(--dashboard-accent);
-    border-color: var(--dashboard-accent);
+/* Light theme: move thumb to right */
+.theme-toggle[aria-checked="true"] {
+    background: #A9BDD9;
 }
 
+.theme-toggle[aria-checked="true"] .theme-toggle-thumb {
+    transform: translateX(21px);
+    color: #D99A32;
+}
 
+.theme-toggle:focus-visible {
+    outline: 3px solid var(--dashboard-accent);
+    outline-offset: 3px;
+}
+
+.guest-profile-actions[hidden],
+.authenticated-profile-actions[hidden] {
+    display: none;
+}
+
+/* LOGOUT BUTTON */
 .logout-button {
     color: #D45B65;
 }
 
 .logout-button:hover {
     color: #C34250;
-    background: rgba(212, 91, 101, 0.1);
+    background: rgba(212,91,101,.1);
+}
+
+/* RESPONSIVE PROFILE DROPDOWN */
+@media(max-width:450px) {
+    .profile-dropdown {
+        width: 215px;
+    }
+
+    .appearance-section {
+        gap: 8px;
+    }
 }
