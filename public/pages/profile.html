@@ -61,7 +61,7 @@
 
                 <div class="sidebar-user-area">
                     <a class="chat-profile-button profile-current-link" href="/pages/profile.html" aria-current="page">
-                        <span class="profile-avatar" id="profile-sidebar-initial">U</span>
+                        <span class="profile-avatar" id="profile-sidebar-initial"><img src="/assets/avatars/avatar_01.png" alt="" hidden><span data-avatar-fallback>U</span></span>
                         <span class="profile-details"><strong id="profile-sidebar-name">Profile settings</strong><small>Your account</small></span>
                     </a>
                     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">
@@ -115,9 +115,23 @@
                         </div>
                     </section>
 
-                    <section class="profile-section" aria-labelledby="interests-heading">
+                    <section class="profile-section" aria-labelledby="avatar-heading">
                         <div class="profile-section-heading">
                             <span class="section-number">02</span>
+                            <div><h3 id="avatar-heading">Your Avatar</h3><p>Choose an avatar for your SOLACE account.</p></div>
+                        </div>
+                        <div class="avatar-options" role="group" aria-label="Choose your avatar">
+                            <button class="avatar-option" type="button" data-avatar-id="avatar_01" aria-label="Avatar 1" aria-pressed="true"><span class="avatar-image-wrap"><img src="/assets/avatars/avatar_01.png" alt="" loading="lazy"><span class="avatar-missing" aria-hidden="true">Avatar 1</span></span><span>Avatar 1</span></button>
+                            <button class="avatar-option" type="button" data-avatar-id="avatar_02" aria-label="Avatar 2" aria-pressed="false"><span class="avatar-image-wrap"><img src="/assets/avatars/avatar_02.png" alt="" loading="lazy"><span class="avatar-missing" aria-hidden="true">Avatar 2</span></span><span>Avatar 2</span></button>
+                            <button class="avatar-option" type="button" data-avatar-id="avatar_03" aria-label="Avatar 3" aria-pressed="false"><span class="avatar-image-wrap"><img src="/assets/avatars/avatar_03.png" alt="" loading="lazy"><span class="avatar-missing" aria-hidden="true">Avatar 3</span></span><span>Avatar 3</span></button>
+                            <button class="avatar-option" type="button" data-avatar-id="avatar_04" aria-label="Avatar 4" aria-pressed="false"><span class="avatar-image-wrap"><img src="/assets/avatars/avatar_04.png" alt="" loading="lazy"><span class="avatar-missing" aria-hidden="true">Avatar 4</span></span><span>Avatar 4</span></button>
+                            <button class="avatar-option" type="button" data-avatar-id="avatar_05" aria-label="Avatar 5" aria-pressed="false"><span class="avatar-image-wrap"><img src="/assets/avatars/avatar_05.png" alt="" loading="lazy"><span class="avatar-missing" aria-hidden="true">Avatar 5</span></span><span>Avatar 5</span></button>
+                        </div>
+                    </section>
+
+                    <section class="profile-section" aria-labelledby="interests-heading">
+                        <div class="profile-section-heading">
+                            <span class="section-number">03</span>
                             <div><h3 id="interests-heading">Your interests</h3><p>Choose the things you'd like to talk about or explore.</p></div>
                         </div>
                         <div class="profile-chip-group" id="profile-interests" data-profile-selection aria-label="Your interests">
@@ -135,7 +149,7 @@
 
                     <section class="profile-section" aria-labelledby="style-heading">
                         <div class="profile-section-heading">
-                            <span class="section-number">03</span>
+                            <span class="section-number">04</span>
                             <div><h3 id="style-heading">How Solace talks to you</h3><p>Choose the communication style that feels most comfortable.</p></div>
                         </div>
                         <div class="profile-chip-group" id="profile-conversational-style" data-profile-selection aria-label="Conversational style">
@@ -153,7 +167,7 @@
 
                     <section class="profile-section" aria-labelledby="support-heading">
                         <div class="profile-section-heading">
-                            <span class="section-number">04</span>
+                            <span class="section-number">05</span>
                             <div><h3 id="support-heading">How Solace supports you</h3><p>Let Solace know what helps and what you'd like it to avoid.</p></div>
                         </div>
                         <div class="profile-subsection">
@@ -198,6 +212,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/scripts/supabase.js"></script>
+    <script src="/scripts/conversation-menu.js" defer></script>
     <script src="/scripts/profile.js" defer></script>
     <script src="/scripts/urgent-support.js" defer></script>
 </body>

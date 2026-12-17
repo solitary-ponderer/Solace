@@ -22,6 +22,11 @@ const MAX_MESSAGE_LENGTH = 4000;
 
 const MAX_HISTORY_ITEMS = 12;
 
+const ALLOWED_REACTIONS = Object.freeze([
+    "❤️", "😂", "😮", "😢", "👍", "🔥", "🤍", "🫂"
+]);
+const ALLOWED_REACTION_SET = new Set(ALLOWED_REACTIONS);
+
 const MINIMUM_AGE = 13;
 
 // Per-user request limit.
@@ -35,6 +40,7 @@ const userRequestCounts = new Map();
 
 // Prevent simultaneous threshold-crossing requests from generating duplicate titles.
 const titleGenerationsInProgress = new Set();
+const latestTitleGenerationByConversation = new Map();
 
 
 // =========================================
@@ -497,15 +503,29 @@ function buildTemperamentInstructions(selections) {
     }
 
     if (sections.length === 0) {
-        return "No valid preference selections were provided. Use SOLACE's standard supportive communication style.";
+        sections.push("No valid preference selections were provided. Use SOLACE's standard supportive communication style.");
     }
+
+    const usesRestrainedStyle = selections.conversationalStyle.some(style =>
+        ["Calm", "Mature", "Thoughtful"].includes(style)
+    );
+    const usesExpressiveStyle = selections.conversationalStyle.some(style =>
+        ["Casual", "Energetic", "Humorous"].includes(style)
+    );
+    sections.push(
+        `EMOJI USE:\n- ${usesRestrainedStyle
+            ? "Use emojis sparingly, only when they add something meaningful."
+            : usesExpressiveStyle
+                ? "An occasional natural emoji may fit a light or warm moment, but never force one."
+                : "Use an emoji occasionally only when it genuinely helps express the tone."}\n- Never trivialise serious feelings or use emojis in place of acknowledgement.`
+    );
 
     return sections.join("\n\n");
 
 }
 
 
-function buildSystemInstruction(profile = {}) {
+function buildSystemInstruction(profile = {}, reactionContext = {}) {
 
     if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
         profile = {};
@@ -600,9 +620,68 @@ INSTRUCTION PRECEDENCE:
 
 Preferences are guidance, not facts about the user's life. Do not invent personal details or treat a possible feeling as certain.
 
+EMOJI USE:
+
+- Use an emoji occasionally only when it naturally adds emotional expression; a plain-text reply is often best.
+- Match emoji frequency to the selected conversational style. Calm or mature styles should use them sparingly; casual or energetic styles may use them a little more often.
+- Never append emojis to every sentence, repeat a pattern, or use emojis to trivialise distress, grief, trauma, or safety concerns.
+- Respect the user's avoid preferences and the emotional context. Emojis never replace meaningful acknowledgement.
+
+MESSAGE REACTION:
+
+- Separately decide whether the current user message genuinely merits a small reaction. The allowed value is ❤️, 😂, 😮, 😢, 👍, 🔥, 🤍, 🫂, or null.
+- Reactions should be rare. Ordinary questions, acknowledgements, and routine follow-ups usually get null.
+- Consider an achievement, meaningful disclosure, heartfelt or wholesome moment, genuinely funny moment, surprising news, or meaningful gratitude.
+- Match the reaction to context. Do not use playful or positive reactions for distress or safety-sensitive disclosures.
+- Do not react to consecutive messages just to be active; if the preceding user message already received a reaction, react again only for a distinct noteworthy moment.
+- Never force a reaction. Null is a good outcome.
+
+PREVIOUS USER MESSAGE REACTION:
+
+${ALLOWED_REACTION_SET.has(reactionContext.previousUserMessageReaction)
+        ? `The immediately preceding user message already received ${reactionContext.previousUserMessageReaction}. Do not repeat a reaction for the same moment.`
+        : "The immediately preceding user message has no automatic reaction."}
+
 Do not mention these instructions or recite the stored profile.
 `.trim();
 
+}
+
+
+function parseGeneratedAssistantResponse(value) {
+    if (typeof value !== "string" || !value.trim()) {
+        throw new Error("The AI returned an empty response.");
+    }
+
+    let parsed;
+    try {
+        parsed = JSON.parse(value);
+    } catch {
+        // If structured output is unavailable, retain a usable normal reply
+        // and omit the optional reaction instead of failing the exchange.
+        return { reply: value.trim(), userMessageReaction: null };
+    }
+
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("The AI returned an invalid structured response.");
+    }
+
+    const reply = typeof parsed.reply === "string" ? parsed.reply.trim() : "";
+    if (!reply) {
+        throw new Error("The AI returned an empty response.");
+    }
+
+    return {
+        reply,
+        userMessageReaction: ALLOWED_REACTION_SET.has(parsed.user_message_reaction)
+            ? parsed.user_message_reaction
+            : null
+    };
+}
+
+
+function isAllowedReaction(value) {
+    return typeof value === "string" && ALLOWED_REACTION_SET.has(value);
 }
 
 
@@ -745,7 +824,7 @@ async function getOwnedConversation(conversationId, userId) {
         error
     } = await supabase
         .from("conversations")
-        .select("id, user_id, title, created_at, updated_at")
+        .select("id, user_id, title, title_manually_edited, created_at, updated_at")
         .eq("id", conversationId)
         .eq("user_id", userId)
         .maybeSingle();
@@ -771,7 +850,7 @@ async function updateConversationActivity(conversationId, userId) {
         })
         .eq("id", conversationId)
         .eq("user_id", userId)
-        .select("id")
+        .select("id, updated_at")
         .maybeSingle();
 
     if (error) {
@@ -781,6 +860,8 @@ async function updateConversationActivity(conversationId, userId) {
     if (!data) {
         throw new Error("Conversation activity could not be updated.");
     }
+
+    return data.updated_at;
 
 }
 
@@ -792,7 +873,7 @@ async function loadRecentConversationMessages(conversationId, dateOfBirth) {
         error
     } = await supabase
         .from("messages")
-        .select("role, content")
+        .select("role, content, reaction")
         .eq("conversation_id", conversationId)
         .order("created_at", { ascending: false })
         .limit(MAX_HISTORY_ITEMS);
@@ -810,8 +891,9 @@ async function loadRecentConversationMessages(conversationId, dateOfBirth) {
         );
 
     return {
-        userMessageCount: messages.filter(message => message.role === "user").length,
+        savedAssistantMessageCount: messages.filter(message => message.role === "assistant").length,
         firstUserMessage: messages.find(message => message.role === "user")?.content || null,
+        previousUserMessageReaction: messages.filter(message => message.role === "user").at(-1)?.reaction || null,
         history: messages.map(message => ({
             // Supabase stores the role as "assistant"; Gemini calls that role "model".
             role: message.role === "assistant" ? "model" : "user",
@@ -832,18 +914,25 @@ async function loadRecentConversationMessages(conversationId, dateOfBirth) {
 async function maybeGenerateConversationTitle({
     conversationId,
     userId,
-    temporaryTitle,
+    exchangeNumber,
+    previousTitle,
+    expectedUpdatedAt,
     history,
     currentUserMessage,
     assistantReply,
     dateOfBirth
 }) {
 
-    if (titleGenerationsInProgress.has(conversationId)) {
+    const generationKey = `${conversationId}:${exchangeNumber}`;
+
+    if (titleGenerationsInProgress.has(generationKey)) {
         return;
     }
 
-    titleGenerationsInProgress.add(conversationId);
+    titleGenerationsInProgress.add(generationKey);
+    const generationSequence =
+        (latestTitleGenerationByConversation.get(conversationId) || 0) + 1;
+    latestTitleGenerationByConversation.set(conversationId, generationSequence);
 
     try {
 
@@ -886,6 +975,10 @@ async function maybeGenerateConversationTitle({
             throw new Error("Gemini returned an unusable conversation title.");
         }
 
+        if (latestTitleGenerationByConversation.get(conversationId) !== generationSequence) {
+            return;
+        }
+
         const {
             data,
             error
@@ -894,7 +987,9 @@ async function maybeGenerateConversationTitle({
             .update({ title })
             .eq("id", conversationId)
             .eq("user_id", userId)
-            .eq("title", temporaryTitle)
+            .eq("title", previousTitle)
+            .eq("title_manually_edited", false)
+            .eq("updated_at", expectedUpdatedAt)
             .select("id, title")
             .maybeSingle();
 
@@ -912,7 +1007,10 @@ async function maybeGenerateConversationTitle({
 
     } finally {
 
-        titleGenerationsInProgress.delete(conversationId);
+        titleGenerationsInProgress.delete(generationKey);
+        if (exchangeNumber === 3) {
+            latestTitleGenerationByConversation.delete(conversationId);
+        }
 
     }
 
@@ -935,7 +1033,7 @@ router.get("/conversations", authenticateUser, async (req, res) => {
             error
         } = await supabase
             .from("conversations")
-            .select("id, title, created_at, updated_at")
+            .select("id, title, title_manually_edited, created_at, updated_at")
             .eq("user_id", req.user.id)
             .order("updated_at", { ascending: false })
             .limit(50);
@@ -959,6 +1057,122 @@ router.get("/conversations", authenticateUser, async (req, res) => {
     }
 
 });
+
+
+router.patch(
+    "/conversations/:conversationId",
+    authenticateUser,
+    async (req, res) => {
+
+        try {
+
+            const { conversationId } = req.params;
+            const title = typeof req.body?.title === "string"
+                ? req.body.title.replace(/\s+/g, " ").trim()
+                : "";
+
+            if (!isValidConversationId(conversationId)) {
+                return res.status(400).json({ error: "The conversation ID is invalid." });
+            }
+
+            if (!title) {
+                return res.status(400).json({ error: "Conversation title cannot be empty." });
+            }
+
+            if (title.length > CONVERSATION_TITLE_MAX_LENGTH) {
+                return res.status(400).json({
+                    error: `Conversation titles must be ${CONVERSATION_TITLE_MAX_LENGTH} characters or fewer.`
+                });
+            }
+
+            const ownedConversation = await getOwnedConversation(conversationId, req.user.id);
+
+            if (!ownedConversation) {
+                return res.status(404).json({ error: "That conversation could not be found." });
+            }
+
+            const { data, error } = await supabase
+                .from("conversations")
+                .update({ title, title_manually_edited: true })
+                .eq("id", conversationId)
+                .eq("user_id", req.user.id)
+                .select("id, user_id, title, title_manually_edited, created_at, updated_at")
+                .maybeSingle();
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data || data.id !== conversationId || data.user_id !== req.user.id ||
+                data.title !== title || data.title_manually_edited !== true) {
+                return res.status(404).json({ error: "The conversation could not be renamed." });
+            }
+
+            return res.json({ conversation: data });
+
+        } catch (error) {
+
+            logConversationError("rename", error);
+            return res.status(500).json({ error: "Unable to rename this conversation. Please try again." });
+
+        }
+
+    }
+);
+
+
+router.delete(
+    "/conversations/:conversationId",
+    authenticateUser,
+    async (req, res) => {
+
+        try {
+
+            const { conversationId } = req.params;
+
+            if (!isValidConversationId(conversationId)) {
+                return res.status(400).json({ error: "The conversation ID is invalid." });
+            }
+
+            const ownedConversation = await getOwnedConversation(conversationId, req.user.id);
+
+            if (!ownedConversation) {
+                return res.status(404).json({ error: "That conversation could not be found." });
+            }
+
+            const { data, error } = await supabase
+                .from("conversations")
+                .delete()
+                .eq("id", conversationId)
+                .eq("user_id", req.user.id)
+                .select("id")
+                .maybeSingle();
+
+            if (error) {
+                throw error;
+            }
+
+            if (!data || data.id !== conversationId) {
+                return res.status(404).json({ error: "The conversation could not be deleted." });
+            }
+
+            for (const generationKey of titleGenerationsInProgress) {
+                if (generationKey.startsWith(`${conversationId}:`)) {
+                    titleGenerationsInProgress.delete(generationKey);
+                }
+            }
+            latestTitleGenerationByConversation.delete(conversationId);
+            return res.json({ deleted: true, conversationId });
+
+        } catch (error) {
+
+            logConversationError("delete", error);
+            return res.status(500).json({ error: "Unable to delete this conversation. Please try again." });
+
+        }
+
+    }
+);
 
 
 router.get(
@@ -992,7 +1206,7 @@ router.get(
                 error
             } = await supabase
                 .from("messages")
-                .select("id, conversation_id, role, content, created_at")
+                .select("id, conversation_id, role, content, reaction, user_reaction, created_at")
                 .eq("conversation_id", conversation.id)
                 .order("created_at", { ascending: true });
 
@@ -1015,6 +1229,60 @@ router.get(
 
         }
 
+    }
+);
+
+
+router.patch(
+    "/messages/:messageId/reaction",
+    authenticateUser,
+    async (req, res) => {
+        try {
+            const { messageId } = req.params;
+            const reaction = req.body?.user_reaction;
+
+            if (!isValidConversationId(messageId)) {
+                return res.status(400).json({ error: "The message ID is invalid." });
+            }
+
+            if (reaction !== null && !isAllowedReaction(reaction)) {
+                return res.status(400).json({ error: "Choose an approved reaction." });
+            }
+
+            const { data: message, error: messageError } = await supabase
+                .from("messages")
+                .select("id, conversation_id, role")
+                .eq("id", messageId)
+                .maybeSingle();
+
+            if (messageError) throw messageError;
+            if (!message || !["user", "assistant"].includes(message.role)) {
+                return res.status(404).json({ error: "That message could not be found." });
+            }
+
+            const conversation = await getOwnedConversation(message.conversation_id, req.user.id);
+            if (!conversation) {
+                return res.status(404).json({ error: "That message could not be found." });
+            }
+
+            const { data: updatedMessage, error: updateError } = await supabase
+                .from("messages")
+                .update({ user_reaction: reaction })
+                .eq("id", message.id)
+                .eq("conversation_id", conversation.id)
+                .select("id, user_reaction")
+                .maybeSingle();
+
+            if (updateError) throw updateError;
+            if (!updatedMessage || updatedMessage.id !== message.id) {
+                return res.status(404).json({ error: "That message could not be updated." });
+            }
+
+            return res.json({ message: updatedMessage });
+        } catch (error) {
+            logConversationError("manual reaction", error);
+            return res.status(500).json({ error: "Unable to save your reaction. Please try again." });
+        }
     }
 );
 
@@ -1090,9 +1358,10 @@ router.post(
                     .from("conversations")
                     .insert({
                         user_id: req.user.id,
-                        title: makeConversationTitle(message)
+                        title: makeConversationTitle(message),
+                        title_manually_edited: false
                     })
-                    .select("id, user_id, title, created_at, updated_at")
+                    .select("id, user_id, title, title_manually_edited, created_at, updated_at")
                     .single();
 
                 if (error) {
@@ -1111,7 +1380,7 @@ router.post(
 
             // Existing ownership is checked before reading associated messages.
             const conversationContext = createdConversation
-                ? { history: [], userMessageCount: 0, firstUserMessage: message }
+                ? { history: [], savedAssistantMessageCount: 0, firstUserMessage: message, previousUserMessageReaction: null }
                 : await loadRecentConversationMessages(
                     conversationId,
                     dateOfBirth
@@ -1128,7 +1397,7 @@ router.post(
                     role: "user",
                     content: message
                 })
-                .select("id, conversation_id, role, content, created_at")
+                .select("id, conversation_id, role, content, reaction, user_reaction, created_at")
                 .single();
 
             if (userMessageError || !userMessage) {
@@ -1160,6 +1429,7 @@ router.post(
                 return res.status(500).json({
                     error: "Your message was saved, but conversation activity could not be updated.",
                     conversationId,
+                    userMessage,
                     userMessageSaved: true,
                     assistantMessageSaved: false
                 });
@@ -1169,29 +1439,93 @@ router.post(
             let reply;
 
             try {
-
-                const response = await gemini.models.generateContent({
-                    model: GEMINI_MODEL,
-                    contents: [
-                        ...history,
-                        {
-                            role: "user",
-                            parts: [{ text: safeMessage }]
-                        }
-                    ],
-                    config: {
-                        systemInstruction: buildSystemInstruction(profile),
-                        temperature: 0.7,
-                        maxOutputTokens: 700
+                const contents = [
+                    ...history,
+                    {
+                        role: "user",
+                        parts: [{ text: safeMessage }]
                     }
+                ];
+                const systemInstruction = buildSystemInstruction(profile, {
+                    previousUserMessageReaction: conversationContext.previousUserMessageReaction
                 });
+                let generated;
 
-                reply = typeof response.text === "string"
-                    ? response.text.trim()
-                    : "";
+                try {
+                    const response = await gemini.models.generateContent({
+                        model: GEMINI_MODEL,
+                        contents,
+                        config: {
+                            systemInstruction,
+                            temperature: 0.7,
+                            maxOutputTokens: 900,
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    reply: {
+                                        type: "STRING",
+                                        description: "SOLACE's normal conversational response."
+                                    },
+                                    user_message_reaction: {
+                                        type: "STRING",
+                                        nullable: true,
+                                        enum: ALLOWED_REACTIONS,
+                                        description: "One contextual reaction to the current user message, or null when no reaction is warranted."
+                                    }
+                                },
+                                required: ["reply", "user_message_reaction"],
+                                propertyOrdering: ["reply", "user_message_reaction"]
+                            }
+                        }
+                    });
+                    generated = parseGeneratedAssistantResponse(response.text);
+                } catch (structuredError) {
+                    // If the combined structured output fails, make a normal
+                    // reply-only request. This fallback does not select a
+                    // reaction and keeps reaction formatting optional.
+                    logConversationError("structured reply and reaction generation", structuredError);
+                    const fallbackResponse = await gemini.models.generateContent({
+                        model: GEMINI_MODEL,
+                        contents,
+                        config: {
+                            systemInstruction,
+                            temperature: 0.7,
+                            maxOutputTokens: 700
+                        }
+                    });
+                    const fallbackReply = typeof fallbackResponse.text === "string"
+                        ? fallbackResponse.text.trim()
+                        : "";
+                    if (!fallbackReply) throw new Error("The AI returned an empty response.");
+                    generated = { reply: fallbackReply, userMessageReaction: null };
+                }
 
-                if (!reply) {
-                    throw new Error("The AI returned an empty response.");
+                reply = generated.reply;
+
+                const selectedReaction =
+                    generated.userMessageReaction === conversationContext.previousUserMessageReaction
+                        ? null
+                        : generated.userMessageReaction;
+
+                if (isAllowedReaction(selectedReaction)) {
+                    try {
+                        const { data: reactedUserMessage, error: reactionError } = await supabase
+                            .from("messages")
+                            .update({ reaction: selectedReaction })
+                            .eq("id", userMessage.id)
+                            .eq("conversation_id", conversationId)
+                            .select("id, reaction")
+                            .maybeSingle();
+
+                        if (reactionError || !reactedUserMessage || reactedUserMessage.id !== userMessage.id) {
+                            throw reactionError || new Error("Supabase did not confirm the reaction.");
+                        }
+                        userMessage.reaction = reactedUserMessage.reaction;
+                    } catch (error) {
+                        logConversationError("automatic reaction persistence", error);
+                        userMessage.reaction = null;
+                    }
                 }
 
             } catch (error) {
@@ -1201,6 +1535,7 @@ router.post(
                 return res.status(502).json({
                     error: "Your message was saved, but SOLACE couldn't generate a response. You can continue this conversation.",
                     conversationId,
+                    userMessage,
                     userMessageSaved: true,
                     assistantMessageSaved: false
                 });
@@ -1217,7 +1552,7 @@ router.post(
                     role: "assistant",
                     content: reply
                 })
-                .select("id, conversation_id, role, content, created_at")
+                .select("id, conversation_id, role, content, reaction, user_reaction, created_at")
                 .single();
 
             if (assistantMessageError || !assistantMessage) {
@@ -1229,14 +1564,19 @@ router.post(
                 return res.status(500).json({
                     error: "Your message was saved, but SOLACE's reply could not be saved. You can continue this conversation.",
                     conversationId,
+                    userMessage,
                     userMessageSaved: true,
                     assistantMessageSaved: false
                 });
 
             }
 
+            let titleRevisionTimestamp;
             try {
-                await updateConversationActivity(conversationId, req.user.id);
+                titleRevisionTimestamp = await updateConversationActivity(
+                    conversationId,
+                    req.user.id
+                );
             } catch (error) {
                 logConversationError("activity update", error);
                 return res.status(500).json({
@@ -1250,18 +1590,20 @@ router.post(
                 });
             }
 
-            const firstUserMessage = conversationContext.firstUserMessage;
-            const isTemporaryTitle =
-                !createdConversation &&
-                conversationContext.userMessageCount + 1 === 3 &&
-                typeof firstUserMessage === "string" &&
-                conversationRecord.title === makeConversationTitle(firstUserMessage);
+            const completedUserExchanges = conversationContext.savedAssistantMessageCount + 1;
+            const canGenerateProgressiveTitle =
+                completedUserExchanges >= 1 &&
+                completedUserExchanges <= 3 &&
+                conversationRecord.title_manually_edited !== true &&
+                typeof conversationContext.firstUserMessage === "string";
 
-            if (isTemporaryTitle) {
+            if (canGenerateProgressiveTitle) {
                 await maybeGenerateConversationTitle({
                     conversationId,
                     userId: req.user.id,
-                    temporaryTitle: conversationRecord.title,
+                    exchangeNumber: completedUserExchanges,
+                    previousTitle: conversationRecord.title,
+                    expectedUpdatedAt: titleRevisionTimestamp,
                     history,
                     currentUserMessage: message,
                     assistantReply: reply,

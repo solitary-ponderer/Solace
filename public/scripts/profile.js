@@ -22,18 +22,14 @@
 
 let userProfile = null;
 let profileSaving = false;
+let profileConversations = [];
 
 const ALLOWED_AVATARS = new Set([
     "avatar_01",
     "avatar_02",
     "avatar_03",
     "avatar_04",
-    "avatar_05",
-    "avatar_06",
-    "avatar_07",
-    "avatar_08",
-    "avatar_09",
-    "avatar_10"
+    "avatar_05"
 ]);
 
 const ALLOWED_CONVERSATIONAL_STYLES = new Set([
@@ -184,16 +180,16 @@ function validateProfileUpdates(updates) {
 
     // AVATAR
 
-    if (updates.avatar !== undefined) {
+    if (updates.avatar_id !== undefined) {
 
         if (
-            typeof updates.avatar !== "string" ||
-            !ALLOWED_AVATARS.has(updates.avatar)
+            typeof updates.avatar_id !== "string" ||
+            !ALLOWED_AVATARS.has(updates.avatar_id)
         ) {
             throw new Error("Please choose an approved SOLACE avatar.");
         }
 
-        allowedFields.avatar = updates.avatar;
+        allowedFields.avatar_id = updates.avatar_id;
 
     }
 
@@ -404,15 +400,16 @@ async function updateUserProfile(updates) {
             conversational_style: allowedFields.conversational_style,
             interests: allowedFields.interests,
             support_preferences: allowedFields.support_preferences,
-            avoid_preferences: allowedFields.avoid_preferences
+            avoid_preferences: allowedFields.avoid_preferences,
+            avatar_id: allowedFields.avatar_id
         };
 
         const editableFields = Object.keys(expectedFields)
             .filter(field => expectedFields[field] !== undefined);
 
-        if (editableFields.length !== 6) {
+        if (editableFields.length !== 7) {
             throw new Error(
-                "The profile update did not include all six profile fields."
+                "The profile update did not include all seven profile fields."
             );
         }
 
@@ -699,39 +696,10 @@ async function loadProfileRecentConversations(session) {
             throw new Error(result.error || "Unable to load recent conversations.");
         }
 
-        const conversations = Array.isArray(result.conversations)
-            ? result.conversations
+        profileConversations = Array.isArray(result.conversations)
+            ? result.conversations.filter(conversation => typeof conversation.id === "string")
             : [];
-
-        list.replaceChildren();
-
-        if (conversations.length === 0) {
-            const emptyState = document.createElement("p");
-            emptyState.className = "empty-conversations";
-            emptyState.textContent = "Your conversations will appear here.";
-            list.appendChild(emptyState);
-            return;
-        }
-
-        conversations.forEach(conversation => {
-            if (typeof conversation.id !== "string") {
-                return;
-            }
-
-            const link = document.createElement("a");
-            link.className = "conversation-item";
-            link.href = `/pages/chat.html?conversationId=${encodeURIComponent(conversation.id)}`;
-            link.textContent = conversation.title || "Conversation";
-            link.title = conversation.title || "Conversation";
-            list.appendChild(link);
-        });
-
-        if (list.childElementCount === 0) {
-            const emptyState = document.createElement("p");
-            emptyState.className = "empty-conversations";
-            emptyState.textContent = "Unable to display recent conversations.";
-            list.appendChild(emptyState);
-        }
+        renderProfileRecentConversations(profileConversations, session);
 
     } catch (error) {
 
@@ -748,6 +716,146 @@ async function loadProfileRecentConversations(session) {
 
         list.setAttribute("aria-busy", "false");
 
+    }
+
+}
+
+
+function renderProfileRecentConversations(conversations, session) {
+
+    const list = document.getElementById("profile-conversation-list");
+
+    if (!list) {
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (conversations.length === 0) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "empty-conversations";
+        emptyState.textContent = "Your conversations will appear here.";
+        list.appendChild(emptyState);
+        return;
+    }
+
+    conversations.forEach(conversation => {
+        list.appendChild(window.SolaceConversationMenu.createConversationEntry({
+            conversation,
+            href: `/pages/chat.html?conversationId=${encodeURIComponent(conversation.id)}`,
+            onRename: item => renameProfileConversation(item, session),
+            onDelete: item => deleteProfileConversation(item, session)
+        }));
+    });
+
+}
+
+
+async function requestProfileConversationApi(conversationId, session, options = {}) {
+
+    const response = await fetch(
+        `/api/chat/conversations/${encodeURIComponent(conversationId)}`,
+        {
+            ...options,
+            headers: {
+                "Authorization": `Bearer ${session.access_token}`,
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...(options.headers || {})
+            }
+        }
+    );
+
+    const responseText = await response.text();
+    let result = {};
+
+    try {
+        result = responseText ? JSON.parse(responseText) : {};
+    } catch {
+        throw new Error("The server returned an invalid response.");
+    }
+
+    if (response.status === 401) {
+        window.location.replace("/");
+        throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    if (!response.ok) {
+        throw new Error(result.error || "The conversation action could not be completed.");
+    }
+
+    return result;
+
+}
+
+
+function showProfileConversationError(message) {
+
+    const list = document.getElementById("profile-conversation-list");
+
+    if (!list) {
+        return;
+    }
+
+    list.querySelector(".conversation-action-error")?.remove();
+    const error = document.createElement("p");
+    error.className = "empty-conversations conversation-action-error";
+    error.setAttribute("role", "alert");
+    error.textContent = message;
+    list.appendChild(error);
+
+}
+
+
+async function renameProfileConversation(conversation, session) {
+
+    const enteredTitle = window.prompt("Rename conversation", conversation.title || "");
+
+    if (enteredTitle === null) {
+        return;
+    }
+
+    const title = enteredTitle.replace(/\s+/g, " ").trim();
+
+    if (!title || title.length > 72) {
+        showProfileConversationError(
+            !title
+                ? "Conversation title cannot be empty."
+                : "Conversation titles must be 72 characters or fewer."
+        );
+        return;
+    }
+
+    try {
+        const result = await requestProfileConversationApi(
+            conversation.id,
+            session,
+            { method: "PATCH", body: JSON.stringify({ title }) }
+        );
+        profileConversations = profileConversations.map(item =>
+            item.id === conversation.id ? result.conversation : item
+        );
+        renderProfileRecentConversations(profileConversations, session);
+    } catch (error) {
+        console.error("PROFILE CONVERSATION RENAME ERROR:", error);
+        showProfileConversationError(error.message || "Unable to rename this conversation.");
+    }
+
+}
+
+
+async function deleteProfileConversation(conversation, session) {
+
+    if (!window.confirm(`Delete “${conversation.title || "Conversation"}”? This cannot be undone.`)) {
+        return;
+    }
+
+    try {
+        await requestProfileConversationApi(conversation.id, session, { method: "DELETE" });
+        profileConversations = profileConversations.filter(item => item.id !== conversation.id);
+        renderProfileRecentConversations(profileConversations, session);
+    } catch (error) {
+        console.error("PROFILE CONVERSATION DELETE ERROR:", error);
+        showProfileConversationError(error.message || "Unable to delete this conversation.");
     }
 
 }
@@ -854,6 +962,8 @@ function populateProfileForm(profile) {
         profile.avoid_preferences || []
     );
 
+    renderAvatarSelection(profile.avatar_id);
+
     const sidebarName = document.getElementById("profile-sidebar-name");
     const sidebarInitial = document.getElementById("profile-sidebar-initial");
 
@@ -862,12 +972,47 @@ function populateProfileForm(profile) {
     }
 
     if (sidebarInitial) {
-        sidebarInitial.textContent = (profile.display_name || "U")
-            .trim()
-            .charAt(0)
-            .toUpperCase();
+        renderAccountAvatar(sidebarInitial, profile.avatar_id, profile.display_name);
     }
 
+}
+
+
+function renderAvatarSelection(avatarId) {
+    const selectedAvatar = ALLOWED_AVATARS.has(avatarId) ? avatarId : "avatar_01";
+    const options = document.querySelectorAll("[data-avatar-id]");
+
+    options.forEach(option => {
+        const isSelected = option.dataset.avatarId === selectedAvatar;
+        option.classList.toggle("selected", isSelected);
+        option.setAttribute("aria-pressed", String(isSelected));
+    });
+}
+
+
+function getSelectedAvatarId() {
+    const selected = document.querySelector("[data-avatar-id][aria-pressed='true']");
+    return ALLOWED_AVATARS.has(selected?.dataset.avatarId) ? selected.dataset.avatarId : "avatar_01";
+}
+
+
+function renderAccountAvatar(container, avatarId, displayName = "User") {
+    if (!container) return;
+    const validId = ALLOWED_AVATARS.has(avatarId) ? avatarId : "avatar_01";
+    const image = container.querySelector("img");
+    const fallback = container.querySelector("[data-avatar-fallback]");
+    if (!image || !fallback) return;
+
+    fallback.textContent = (displayName || "U").trim().charAt(0).toUpperCase() || "U";
+    image.onerror = () => {
+        image.hidden = true;
+        fallback.hidden = false;
+    };
+    image.onload = () => {
+        image.hidden = false;
+        fallback.hidden = true;
+    };
+    image.src = `/assets/avatars/${validId}.png`;
 }
 
 
@@ -898,6 +1043,12 @@ function initialiseProfileSelectionControls() {
 
         });
 
+    });
+
+    document.querySelectorAll("[data-avatar-id]").forEach(option => {
+        option.addEventListener("click", () => renderAvatarSelection(option.dataset.avatarId));
+        const image = option.querySelector("img");
+        image?.addEventListener("error", () => { image.hidden = true; });
     });
 
 }
@@ -1004,7 +1155,9 @@ async function handleProfileFormSubmit(event) {
 
         avoid_preferences: getProfileSelectionValues(
             "profile-avoid-preferences"
-        )
+        ),
+
+        avatar_id: getSelectedAvatarId()
 
     };
 

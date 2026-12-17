@@ -176,6 +176,94 @@
     padding-left: 42px;
 }
 
+.avatar-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    padding-left: 42px;
+}
+
+.avatar-option {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font: 600 11px "Inter", sans-serif;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.avatar-option:hover,
+.avatar-option:focus-visible {
+    border-color: #9db9ed;
+    outline: none;
+}
+
+.avatar-option:focus-visible {
+    box-shadow: 0 0 0 3px rgba(157, 185, 237, 0.2);
+}
+
+.avatar-option.selected {
+    border-color: #9db9ed;
+    background: #304968;
+    color: #fff;
+    box-shadow: 0 0 0 2px rgba(157, 185, 237, 0.2);
+}
+
+.avatar-image-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(100%, 88px);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--page-bg);
+    color: var(--text-muted);
+}
+
+.avatar-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-image-wrap img:not([src]),
+.avatar-image-wrap img[src=""] {
+    display: none;
+}
+
+.avatar-missing {
+    display: none;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+    padding: 5px;
+    border: 1px dashed var(--border);
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 9px;
+    text-align: center;
+}
+
+.avatar-image-wrap img:not([src]) + .avatar-missing,
+.avatar-image-wrap img[src=""] + .avatar-missing,
+.avatar-image-wrap img[hidden] + .avatar-missing { display: grid; }
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+.profile-avatar [data-avatar-fallback][hidden] { display: none; }
+
 .profile-chip {
     min-height: 33px;
     padding: 7px 12px;
@@ -393,6 +481,11 @@ html[data-theme="light"] .profile-chip.selected {
 
     .profile-chip-group {
         gap: 7px;
+        padding-left: 0;
+    }
+
+    .avatar-options {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         padding-left: 0;
     }
 

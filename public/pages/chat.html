@@ -99,7 +99,7 @@
                         type="button"
                         aria-label="Open profile"
                     >
-                        <span class="profile-avatar" id="chat-user-initial">U</span>
+                        <span class="profile-avatar" id="chat-user-initial"><img src="/assets/avatars/avatar_01.png" alt="" hidden><span data-avatar-fallback>U</span></span>
 
                         <span class="profile-details">
                             <strong id="chat-user-name">Username</strong>
@@ -323,6 +323,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/scripts/supabase.js"></script>
+    <script src="/scripts/conversation-menu.js" defer></script>
 
     <!-- Chat functionality -->
     <script src="/scripts/chat.js" defer></script>

@@ -25,6 +25,8 @@ const CHAT_API_URL = "/api/chat";
 const CHAT_CONVERSATIONS_URL = "/api/chat/conversations";
 
 const MAX_MESSAGE_LENGTH = 4000;
+const CHAT_REACTIONS = Object.freeze(["❤️", "😂", "😮", "😢", "👍", "🔥", "🤍", "🫂"]);
+const CHAT_REACTION_SET = new Set(CHAT_REACTIONS);
 
 let chatSupabase = null;
 let chatSession = null;
@@ -174,7 +176,7 @@ async function loadChatProfile() {
         error
     } = await chatSupabase
         .from("profiles")
-        .select("display_name, onboarding_completed")
+        .select("display_name, onboarding_completed, avatar_id")
         .eq("id", chatSession.user.id)
         .single();
 
@@ -355,20 +357,94 @@ function renderConversationList(conversations) {
     }
 
     conversations.forEach(conversation => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "conversation-item";
-        button.dataset.conversationId = conversation.id;
-        button.textContent = conversation.title || "Conversation";
-        button.title = conversation.title || "Conversation";
+        list.appendChild(window.SolaceConversationMenu.createConversationEntry({
+            conversation,
+            active: conversation.id === activeConversationId,
+            onOpen: openSavedConversation,
+            onRename: renameConversation,
+            onDelete: deleteConversation
+        }));
+    });
 
-        if (conversation.id === activeConversationId) {
-            button.classList.add("active");
-            button.setAttribute("aria-current", "true");
+}
+
+
+async function renameConversation(conversation) {
+
+    if (isSendingMessage || isLoadingConversation) {
+        return;
+    }
+
+    const enteredTitle = window.prompt("Rename conversation", conversation.title || "");
+
+    if (enteredTitle === null) {
+        return;
+    }
+
+    const title = enteredTitle.replace(/\s+/g, " ").trim();
+
+    if (!title) {
+        showChatError("Conversation title cannot be empty.");
+        return;
+    }
+
+    if (title.length > 72) {
+        showChatError("Conversation titles must be 72 characters or fewer.");
+        return;
+    }
+
+    try {
+        const result = await requestChatApi(
+            `${CHAT_CONVERSATIONS_URL}/${encodeURIComponent(conversation.id)}`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ title })
+            }
+        );
+
+        chatConversations = chatConversations.map(item =>
+            item.id === conversation.id ? result.conversation : item
+        );
+        renderConversationList(chatConversations);
+        clearChatErrors();
+    } catch (error) {
+        showChatError(error.message || "Unable to rename this conversation.");
+    }
+
+}
+
+
+async function deleteConversation(conversation) {
+
+    if (isSendingMessage || isLoadingConversation) {
+        return;
+    }
+
+    if (!window.confirm(`Delete “${conversation.title || "Conversation"}”? This cannot be undone.`)) {
+        return;
+    }
+
+    try {
+        await requestChatApi(
+            `${CHAT_CONVERSATIONS_URL}/${encodeURIComponent(conversation.id)}`,
+            { method: "DELETE" }
+        );
+
+        chatConversations = chatConversations.filter(item => item.id !== conversation.id);
+
+        if (activeConversationId === conversation.id) {
+            startNewConversation();
+            const url = new URL(window.location.href);
+            url.searchParams.delete("conversationId");
+            window.history.replaceState({}, "", url.pathname + url.search);
+        } else {
+            renderConversationList(chatConversations);
         }
 
-        list.appendChild(button);
-    });
+        clearChatErrors();
+    } catch (error) {
+        showChatError(error.message || "Unable to delete this conversation.");
+    }
 
 }
 
@@ -420,7 +496,8 @@ async function openSavedConversation(conversationId) {
 
             appendMessage(
                 message.role === "user" ? "user" : "model",
-                message.content
+                message.content,
+                message
             );
         });
 
@@ -453,7 +530,17 @@ function updateChatIdentity() {
     const heading = document.getElementById("welcome-heading");
 
     if (initialElement) {
-        initialElement.textContent = initial;
+        const avatarId = ["avatar_01", "avatar_02", "avatar_03", "avatar_04", "avatar_05"].includes(chatProfile?.avatar_id)
+            ? chatProfile.avatar_id
+            : "avatar_01";
+        const image = initialElement.querySelector("img");
+        const fallback = initialElement.querySelector("[data-avatar-fallback]");
+        if (fallback) fallback.textContent = initial;
+        if (image && fallback) {
+            image.onerror = () => { image.hidden = true; fallback.hidden = false; };
+            image.onload = () => { image.hidden = false; fallback.hidden = true; };
+            image.src = `/assets/avatars/${avatarId}.png`;
+        }
     }
 
     if (nameElement) {
@@ -483,7 +570,6 @@ function initialiseChatControls() {
     const menuButton = document.getElementById("mobile-menu-button");
     const sidebar = document.getElementById("chat-sidebar");
     const overlay = document.getElementById("sidebar-overlay");
-    const conversationList = document.getElementById("conversation-list");
 
     const groundingButton = document.getElementById(
         "grounding-exercise-link"
@@ -547,21 +633,6 @@ function initialiseChatControls() {
     if (newChatButton) {
         newChatButton.addEventListener("click", startNewConversation);
     }
-
-    if (conversationList) {
-        conversationList.addEventListener("click", event => {
-            const conversationButton = event.target.closest(
-                "[data-conversation-id]"
-            );
-
-            if (!conversationButton || isSendingMessage || isLoadingConversation) {
-                return;
-            }
-
-            openSavedConversation(conversationButton.dataset.conversationId);
-        });
-    }
-
 
     // Grounding exercise navigation
 
@@ -781,6 +852,7 @@ async function sendChatMessage(prompt = null) {
 
         activeConversationId = result.conversationId;
         storeActiveConversationId(activeConversationId);
+        attachMessageReactions(pendingUserMessage, result.userMessage);
 
 
         removeTypingIndicator(typingIndicator);
@@ -788,7 +860,7 @@ async function sendChatMessage(prompt = null) {
 
         // Render assistant response
 
-        appendMessage("model", result.reply);
+        appendMessage("model", result.reply, result.assistantMessage);
 
 
         await refreshConversationListSafely();
@@ -809,12 +881,16 @@ async function sendChatMessage(prompt = null) {
                 storeActiveConversationId(activeConversationId);
             }
 
+            if (failure.userMessage?.id) {
+                attachMessageReactions(pendingUserMessage, failure.userMessage);
+            }
+
             if (
                 failure.assistantMessageSaved === true &&
                 typeof failure.reply === "string" &&
                 failure.reply.trim()
             ) {
-                appendMessage("model", failure.reply);
+                appendMessage("model", failure.reply, failure.assistantMessage);
             }
 
             await refreshConversationListSafely();
@@ -865,7 +941,7 @@ async function sendChatMessage(prompt = null) {
 // 09. RENDER MESSAGE
 // =========================================
 
-function appendMessage(role, content) {
+function appendMessage(role, content, messageRecord = null) {
 
     const messageList = document.getElementById("message-list");
 
@@ -918,6 +994,17 @@ function appendMessage(role, content) {
     body.appendChild(sender);
     body.appendChild(bubble);
 
+    if (messageRecord?.id) {
+        message.dataset.messageId = messageRecord.id;
+        message.dataset.automaticReaction = CHAT_REACTION_SET.has(messageRecord.reaction)
+            ? messageRecord.reaction
+            : "";
+        message.dataset.manualReaction = CHAT_REACTION_SET.has(messageRecord.user_reaction)
+            ? messageRecord.user_reaction
+            : "";
+        body.appendChild(createMessageReactionDecorations(messageRecord));
+    }
+
     message.appendChild(body);
 
     messageList.appendChild(message);
@@ -926,6 +1013,120 @@ function appendMessage(role, content) {
 
     return message;
 
+}
+
+
+function attachMessageReactions(messageElement, messageRecord) {
+    if (!messageElement || !messageRecord || typeof messageRecord.id !== "string") return;
+    messageElement.dataset.messageId = messageRecord.id;
+    messageElement.dataset.automaticReaction = CHAT_REACTION_SET.has(messageRecord.reaction)
+        ? messageRecord.reaction
+        : "";
+    messageElement.dataset.manualReaction = CHAT_REACTION_SET.has(messageRecord.user_reaction)
+        ? messageRecord.user_reaction
+        : "";
+
+    const body = messageElement.querySelector(".message-body");
+    if (!body) return;
+    body.querySelector(".message-reactions")?.remove();
+    body.appendChild(createMessageReactionDecorations(messageRecord));
+}
+
+
+function createMessageReactionDecorations(messageRecord) {
+    if (!messageRecord || typeof messageRecord.id !== "string") return null;
+    const root = document.createElement("div");
+    root.className = "message-reactions";
+    root.dataset.messageId = messageRecord.id;
+
+    if (CHAT_REACTION_SET.has(messageRecord.reaction)) {
+        const automaticPill = document.createElement("span");
+        automaticPill.className = "reaction-pill automatic-reaction";
+        automaticPill.textContent = messageRecord.reaction;
+        automaticPill.setAttribute("role", "img");
+        automaticPill.setAttribute("aria-label", `SOLACE reacted ${messageRecord.reaction}`);
+        root.appendChild(automaticPill);
+    }
+
+    if (CHAT_REACTION_SET.has(messageRecord.user_reaction)) {
+        const manualPill = document.createElement("span");
+        manualPill.className = "reaction-pill manual-reaction";
+        manualPill.textContent = messageRecord.user_reaction;
+        manualPill.setAttribute("role", "img");
+        manualPill.setAttribute("aria-label", `Your reaction ${messageRecord.user_reaction}`);
+        root.appendChild(manualPill);
+    }
+
+    const controls = document.createElement("div");
+    controls.className = "reaction-controls";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "reaction-picker-toggle";
+    toggle.textContent = messageRecord.user_reaction ? "Change reaction" : "React";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", messageRecord.user_reaction ? "Change or remove your reaction" : "React to this message");
+
+    const picker = document.createElement("div");
+    picker.className = "reaction-picker";
+    picker.setAttribute("role", "group");
+    picker.setAttribute("aria-label", "Choose your reaction");
+    picker.hidden = true;
+
+    CHAT_REACTIONS.forEach(reaction => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "reaction-choice";
+        choice.textContent = reaction;
+        choice.setAttribute("aria-label", `React with ${reaction}`);
+        choice.addEventListener("click", () => saveManualReaction(messageRecord.id, reaction, root));
+        picker.appendChild(choice);
+    });
+
+    if (messageRecord.user_reaction) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "reaction-remove";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => saveManualReaction(messageRecord.id, null, root));
+        picker.appendChild(remove);
+    }
+
+    toggle.addEventListener("click", () => {
+        picker.hidden = !picker.hidden;
+        toggle.setAttribute("aria-expanded", String(!picker.hidden));
+        if (!picker.hidden) picker.querySelector(".reaction-choice")?.focus();
+    });
+
+    controls.append(toggle, picker);
+    root.appendChild(controls);
+    return root;
+}
+
+
+async function saveManualReaction(messageId, reaction, decorationRoot) {
+    if (reaction !== null && !CHAT_REACTION_SET.has(reaction)) return;
+    const message = decorationRoot.closest(".chat-message");
+    const controls = decorationRoot.querySelectorAll("button");
+    controls.forEach(control => { control.disabled = true; });
+    try {
+        const result = await requestChatApi(`/api/chat/messages/${encodeURIComponent(messageId)}/reaction`, {
+            method: "PATCH",
+            body: JSON.stringify({ user_reaction: reaction })
+        });
+        if (result.message?.id !== messageId) throw new Error("The saved reaction could not be confirmed.");
+        const record = {
+            id: messageId,
+            reaction: CHAT_REACTION_SET.has(message.dataset.automaticReaction)
+                ? message.dataset.automaticReaction
+                : null,
+            user_reaction: result.message.user_reaction
+        };
+        decorationRoot.replaceWith(createMessageReactionDecorations(record));
+        message.dataset.manualReaction = result.message.user_reaction || "";
+    } catch (error) {
+        controls.forEach(control => { control.disabled = false; });
+        showChatError(error.message || "Unable to save your reaction.");
+    }
 }
 
 

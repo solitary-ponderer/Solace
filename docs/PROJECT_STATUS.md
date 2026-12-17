@@ -56,10 +56,16 @@ Build a functional, personalised AI companion that adapts its communication styl
 - Preference instructions follow safety and emotional-context precedence; interests are contextual, and preference lists do not override safety guidance.
 - Mocked verification covered all supported preference values, combined selections, empty/invalid selections, safety precedence, and the age-without-DOB Gemini request context. Real Gemini response quality still needs evaluation.
 - Authenticated chat endpoints support conversation listing, loading, creation, and continuation with explicit `conversations.user_id` ownership checks.
+- The `conversations.title_manually_edited` marker was verified using a read-only query with the server-side Supabase client; no schema changes were made by this implementation.
 - Chat messages and Gemini replies are persisted in `public.messages`; conversation activity is updated in `public.conversations.updated_at`.
-- New conversations initially use the first user message as a temporary title. After the third user message receives a saved assistant response, Gemini generates a concise title from the redacted conversation transcript and the backend updates the existing `conversations.title` field once.
-- Title generation is isolated from support-response generation; failures are logged and leave the temporary title and successful chat response intact. Both chat and profile recent-chat sidebars read the stored title from the authenticated conversation list endpoint.
+- New conversations initially use the first user message as a temporary title. After each of the first three user messages receives a saved assistant response, Gemini generates or refines a concise title from the redacted conversation transcript. Compare-and-set checks and a `title_manually_edited` marker prevent stale automatic titles from replacing newer or manually renamed titles.
+- Title generation is isolated from support-response generation; failures are logged and leave the current title and successful chat response intact. Both recent-chat sidebars display titles read from the authenticated conversation list endpoint and offer rename and delete actions.
+- Authenticated, ownership-checked conversation routes support manual renaming and deletion. Manual renames persist the `title_manually_edited` marker; conversation deletion relies on the verified `messages_conversation_id_fkey` `ON DELETE CASCADE` relationship.
 - Gemini context is loaded from the selected conversation's database messages; client-supplied conversation history is ignored.
+- Assistant replies use a structured Gemini generation containing `reply` and an optional allowlisted `user_message_reaction`. If structured output fails, a reply-only generation preserves the normal response. Automatic reactions are saved on the user message's `reaction` column; user-selected reactions are stored independently in `user_reaction`.
+- Both reaction fields are returned when loading an owned conversation, so reactions restore after refresh and conversation switching. Authenticated manual reaction updates validate the allowlist and verify ownership of the message's conversation before writing.
+- The AI Temperament Engine instructs SOLACE to use emojis naturally and occasionally according to conversational style, with restrained use for calm or mature preferences and strict emotional-safety precedence.
+- Mocked chat tests cover selective and repeated automatic reactions, invalid values, persistence and restoration, manual reaction changes/removal, automatic/manual separation, reaction write failures, and authentication and ownership checks.
 - Partial failures report whether the user message and assistant reply were saved; empty conversations created for a failed first-message insert are cleaned up when possible.
 - User message and recent conversation history retrieved from Supabase are passed to Gemini.
 - Basic per-user in-memory rate limiting implemented.
@@ -101,12 +107,16 @@ Preferences are stored in the Supabase profiles table.
   - `support_preferences`: one or more preferred support approaches.
   - `avoid_preferences`: one or more approaches to avoid when the user is upset.
 - Profile values use the existing onboarding option labels, array formats, and Supabase `profiles` fields.
+- Five fixed account avatars are available as `avatar_01` through `avatar_05`, persisted in `profiles.avatar_id`. Existing profile rows default to `avatar_01`; the dashboard menu, chat sidebar, and profile settings load the signed-in user's saved choice. The profile selector shows neutral fallbacks until the five `/assets/avatars/*.png` files are added.
+- Avatar updates use the existing authenticated Supabase client and profile ID ownership filter, retain RLS enforcement, and validate against the five supported IDs.
+- Mocked avatar checks cover profile loading, selection and save, selection restoration after reload, unsupported IDs, and profile ownership mismatch.
 - Profile validation runs before saving. Save feedback reports success only after the updated row and a fresh profile read match the submitted values; Cancel restores the currently loaded values.
 - Supabase persistence has been verified: profile changes to all six fields remain saved after refreshing the Profile Settings page.
 - The page checks the Supabase session before loading the profile and redirects signed-out users to the start page.
 - Theme switching, mobile sidebar controls, and the existing urgent-support modal are available on the page.
 - The profile sidebar loads the authenticated user's recent conversations from the chat API; selecting one opens that exact conversation in chat, while New conversation starts a fresh chat.
-- Profile picture upload is not implemented; no existing upload flow or Storage integration was found in the inspected frontend files.
+- Recent Chats menus on both the chat and profile pages support authenticated rename and confirmed deletion. Renames set `conversations.title_manually_edited`; deleting a conversation cascades to its messages.
+- Profile avatars use a fixed five-option selection. PNG assets are expected in `public/assets/avatars/` and can be added separately.
 
 ### Chat Interface
 - Chat page implemented.
