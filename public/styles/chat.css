@@ -357,9 +357,11 @@ a:focus-visible {
 .conversation-list {
     display: flex;
     flex-direction: column;
+    flex: 1;
     gap: 6px;
 
     width: 100%;
+    min-height: 0;
     overflow-y: auto;
 }
 
@@ -369,6 +371,42 @@ a:focus-visible {
     color: var(--sidebar-muted);
     font-size: 10px;
     line-height: 1.6;
+}
+
+.conversation-item {
+    display: block;
+    width: 100%;
+    min-height: 35px;
+    padding: 9px 10px;
+    overflow: hidden;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    background: transparent;
+    color: var(--sidebar-muted);
+
+    font-size: 10px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    transition:
+        background var(--transition),
+        color var(--transition),
+        border-color var(--transition);
+}
+
+.conversation-item:hover,
+.conversation-item.active {
+    border-color: rgba(220, 226, 248, 0.08);
+    background: rgba(116, 148, 193, 0.22);
+    color: var(--sidebar-text);
+}
+
+.conversation-item:disabled {
+    cursor: wait;
+    opacity: 0.65;
 }
 
 

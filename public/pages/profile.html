@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile Settings | SOLACE</title>
+
+    <meta name="author" content="SOLACE Team">
+    <meta name="developer" content="Arkonil Sarkar">
+    <meta name="description" content="Manage your personal details and preferences to personalise your SOLACE experience.">
+    <meta name="theme-color" content="#101c2d">
+    <meta name="color-scheme" content="light dark">
+    <meta property="og:title" content="Profile Settings | SOLACE">
+    <meta property="og:description" content="Manage your personal details and preferences to personalise your SOLACE experience.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SOLACE">
+    <meta property="og:image" content="/assets/mascots/milo.png">
+
+    <link rel="icon" type="image/png" href="/assets/mascots/milo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/chat.css">
+    <link rel="stylesheet" href="/styles/urgent-support.css">
+    <link rel="stylesheet" href="/styles/profile.css">
+</head>
+
+<body class="profile-page">
+    <div class="profile-app">
+        <aside class="chat-sidebar" id="chat-sidebar" aria-label="Main navigation">
+            <a href="/" class="chat-brand">
+                <span class="brand-mark"><img src="/assets/mascots/milo.png" alt=""></span>
+                <span class="brand-name">solace</span>
+            </a>
+
+            <a href="/" class="back-dashboard"><span aria-hidden="true">←</span> Back to start</a>
+            <div class="sidebar-divider"></div>
+
+            <a class="sidebar-action profile-new-chat" href="/pages/chat.html?new=1">
+                <span class="action-icon" aria-hidden="true">＋</span> New conversation
+            </a>
+
+            <section class="conversation-section" aria-label="Recent conversations">
+                <p class="sidebar-label">RECENT CHATS</p>
+                <div class="conversation-list" id="profile-conversation-list" aria-live="polite" aria-busy="true">
+                    <p class="empty-conversations">Loading conversations...</p>
+                </div>
+            </section>
+
+            <div class="sidebar-bottom">
+                <div class="human-support-card">
+                    <div class="support-heart" aria-hidden="true">♡</div>
+                    <h3>Need human support?</h3>
+                    <p>Find someone to talk to when you need more support.</p>
+                    <button type="button" class="support-resources-link urgent-button" aria-controls="urgent-support-modal" aria-expanded="false">
+                        View support resources <span aria-hidden="true">↗</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-user-area">
+                    <a class="chat-profile-button profile-current-link" href="/pages/profile.html" aria-current="page">
+                        <span class="profile-avatar" id="profile-sidebar-initial">U</span>
+                        <span class="profile-details"><strong id="profile-sidebar-name">Profile settings</strong><small>Your account</small></span>
+                    </a>
+                    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch theme">
+                        <span class="theme-icon" aria-hidden="true">☼</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <main class="profile-main">
+            <header class="chat-header profile-header">
+                <div class="chat-header-left">
+                    <button class="mobile-menu-button" id="mobile-menu-button" type="button" aria-label="Open sidebar" aria-expanded="false">☰</button>
+                    <span class="header-chat-icon profile-account-icon" aria-hidden="true">♙</span>
+                    <div class="header-title-group">
+                        <h1>Your account</h1>
+                        <p>Profile and preferences</p>
+                    </div>
+                </div>
+                <div class="chat-header-right">
+                    <button type="button" class="urgent-help-button urgent-button" aria-controls="urgent-support-modal" aria-expanded="false">
+                        <span aria-hidden="true">⊕</span> Get urgent help
+                    </button>
+                </div>
+            </header>
+
+            <div class="profile-content">
+                <div class="profile-page-heading">
+                    <p class="welcome-eyebrow">YOUR ACCOUNT</p>
+                    <h2>Profile settings</h2>
+                    <p>Update your personal details and make Solace feel more like you.</p>
+                </div>
+
+                <form class="profile-card" id="profile-form" aria-busy="true" novalidate>
+                    <section class="profile-section" aria-labelledby="personal-heading">
+                        <div class="profile-section-heading">
+                            <span class="section-number">01</span>
+                            <div><h3 id="personal-heading">Personal details</h3><p>Your name and date of birth</p></div>
+                        </div>
+                        <div class="profile-field-grid">
+                            <label class="profile-field" for="profile-display-name">
+                                <span>Preferred name</span>
+                                <input id="profile-display-name" name="display_name" type="text" maxlength="40" autocomplete="given-name" required>
+                            </label>
+                            <label class="profile-field" for="profile-date-of-birth">
+                                <span>Date of birth</span>
+                                <input id="profile-date-of-birth" name="date_of_birth" type="date" required>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="profile-section" aria-labelledby="interests-heading">
+                        <div class="profile-section-heading">
+                            <span class="section-number">02</span>
+                            <div><h3 id="interests-heading">Your interests</h3><p>Choose the things you'd like to talk about or explore.</p></div>
+                        </div>
+                        <div class="profile-chip-group" id="profile-interests" data-profile-selection aria-label="Your interests">
+                            <button type="button" class="profile-chip" data-value="Music" aria-pressed="false">Music</button>
+                            <button type="button" class="profile-chip" data-value="Gaming" aria-pressed="false">Gaming</button>
+                            <button type="button" class="profile-chip" data-value="Movies" aria-pressed="false">Movies</button>
+                            <button type="button" class="profile-chip" data-value="Books" aria-pressed="false">Books</button>
+                            <button type="button" class="profile-chip" data-value="Technology" aria-pressed="false">Technology</button>
+                            <button type="button" class="profile-chip" data-value="Art" aria-pressed="false">Art</button>
+                            <button type="button" class="profile-chip" data-value="Sports" aria-pressed="false">Sports</button>
+                            <button type="button" class="profile-chip" data-value="Anime" aria-pressed="false">Anime</button>
+                            <button type="button" class="profile-chip" data-value="Photography" aria-pressed="false">Photography</button>
+                        </div>
+                    </section>
+
+                    <section class="profile-section" aria-labelledby="style-heading">
+                        <div class="profile-section-heading">
+                            <span class="section-number">03</span>
+                            <div><h3 id="style-heading">How Solace talks to you</h3><p>Choose the communication style that feels most comfortable.</p></div>
+                        </div>
+                        <div class="profile-chip-group" id="profile-conversational-style" data-profile-selection aria-label="Conversational style">
+                            <button type="button" class="profile-chip" data-value="Calm" aria-pressed="false">Calm</button>
+                            <button type="button" class="profile-chip" data-value="Gentle" aria-pressed="false">Gentle</button>
+                            <button type="button" class="profile-chip" data-value="Mature" aria-pressed="false">Mature</button>
+                            <button type="button" class="profile-chip" data-value="Thoughtful" aria-pressed="false">Thoughtful</button>
+                            <button type="button" class="profile-chip" data-value="Chill" aria-pressed="false">Chill</button>
+                            <button type="button" class="profile-chip" data-value="Casual" aria-pressed="false">Casual</button>
+                            <button type="button" class="profile-chip" data-value="Energetic" aria-pressed="false">Energetic</button>
+                            <button type="button" class="profile-chip" data-value="Encouraging" aria-pressed="false">Encouraging</button>
+                            <button type="button" class="profile-chip" data-value="Humorous" aria-pressed="false">Humorous</button>
+                        </div>
+                    </section>
+
+                    <section class="profile-section" aria-labelledby="support-heading">
+                        <div class="profile-section-heading">
+                            <span class="section-number">04</span>
+                            <div><h3 id="support-heading">How Solace supports you</h3><p>Let Solace know what helps and what you'd like it to avoid.</p></div>
+                        </div>
+                        <div class="profile-subsection">
+                            <h4>Preferred support approach</h4>
+                            <div class="profile-chip-group" id="profile-support-preferences" data-profile-selection aria-label="Preferred support approach">
+                                <button type="button" class="profile-chip" data-value="Just listen" aria-pressed="false">Just listen</button>
+                                <button type="button" class="profile-chip" data-value="Encouragement" aria-pressed="false">Encouragement</button>
+                                <button type="button" class="profile-chip" data-value="Practical advice" aria-pressed="false">Practical advice</button>
+                                <button type="button" class="profile-chip" data-value="Help understanding my feelings" aria-pressed="false">Help understanding my feelings</button>
+                                <button type="button" class="profile-chip" data-value="Distraction and activities" aria-pressed="false">Distraction and activities</button>
+                                <button type="button" class="profile-chip" data-value="Thoughtful questions" aria-pressed="false">Thoughtful questions</button>
+                            </div>
+                        </div>
+                        <div class="profile-subsection">
+                            <h4>What should Solace avoid when you're upset?</h4>
+                            <div class="profile-chip-group" id="profile-avoid-preferences" data-profile-selection aria-label="Things Solace should avoid">
+                                <button type="button" class="profile-chip" data-value="Unsolicited advice" aria-pressed="false">Unsolicited advice</button>
+                                <button type="button" class="profile-chip" data-value="Excessive positivity" aria-pressed="false">Excessive positivity</button>
+                                <button type="button" class="profile-chip" data-value="Too many questions" aria-pressed="false">Too many questions</button>
+                                <button type="button" class="profile-chip" data-value="Motivational clichés" aria-pressed="false">Motivational clichés</button>
+                                <button type="button" class="profile-chip" data-value="Making assumptions" aria-pressed="false">Making assumptions</button>
+                                <button type="button" class="profile-chip" data-value="Inappropriate humour" aria-pressed="false">Inappropriate humour</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="profile-form-footer">
+                        <p class="profile-status" id="profile-status" role="status" aria-live="polite" hidden></p>
+                        <div class="profile-actions">
+                            <button class="profile-cancel-button" id="profile-cancel-button" type="button">Cancel</button>
+                            <button class="profile-save-button" id="profile-save-button" type="submit">Save changes <span aria-hidden="true">→</span></button>
+                        </div>
+                    </div>
+                </form>
+
+                <p class="profile-disclaimer"><span aria-hidden="true">ⓘ</span> Solace offers AI support, not therapy or emergency care.</p>
+            </div>
+        </main>
+    </div>
+
+    <div id="urgent-support-root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/scripts/supabase.js"></script>
+    <script src="/scripts/profile.js" defer></script>
+    <script src="/scripts/urgent-support.js" defer></script>
+</body>
+</html>

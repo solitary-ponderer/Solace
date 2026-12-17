@@ -21,6 +21,7 @@
 // =========================================
 
 let userProfile = null;
+let profileSaving = false;
 
 const ALLOWED_AVATARS = new Set([
     "avatar_01",
@@ -397,6 +398,39 @@ async function updateUserProfile(updates) {
         const allowedFields =
             validateProfileUpdates(updates);
 
+        const expectedFields = {
+            display_name: allowedFields.display_name,
+            date_of_birth: allowedFields.date_of_birth,
+            conversational_style: allowedFields.conversational_style,
+            interests: allowedFields.interests,
+            support_preferences: allowedFields.support_preferences,
+            avoid_preferences: allowedFields.avoid_preferences
+        };
+
+        const editableFields = Object.keys(expectedFields)
+            .filter(field => expectedFields[field] !== undefined);
+
+        if (editableFields.length !== 6) {
+            throw new Error(
+                "The profile update did not include all six profile fields."
+            );
+        }
+
+        const {
+            data: { user },
+            error: authError
+        } = await client.auth.getUser();
+
+        if (authError) {
+            throw new Error(formatSupabaseError(authError));
+        }
+
+        if (!user || user.id !== userProfile.id) {
+            throw new Error(
+                "Your signed-in account no longer matches the profile being edited. Please sign in again."
+            );
+        }
+
         allowedFields.updated_at =
             new Date().toISOString();
 
@@ -406,15 +440,78 @@ async function updateUserProfile(updates) {
         } = await client
             .from("profiles")
             .update(allowedFields)
-            .eq("id", userProfile.id)
+            .eq("id", user.id)
             .select()
-            .single();
+            .maybeSingle();
 
         if (error) {
-            throw error;
+            throw new Error(formatSupabaseError(error));
         }
 
-        userProfile = data;
+        if (!data) {
+            throw new Error(
+                "Supabase did not update a profile row for your signed-in account. Check that the profiles row uses your auth user ID in its id column and that its UPDATE policy applies to this row."
+            );
+        }
+
+        if (data.id !== user.id) {
+            throw new Error(
+                "Supabase returned a profile row that does not belong to the signed-in account."
+            );
+        }
+
+        const returnedMismatches = getProfileValueMismatches(
+            expectedFields,
+            data
+        );
+
+        if (returnedMismatches.length > 0) {
+            throw new Error(
+                `Supabase returned values that do not match the submitted values for: ${returnedMismatches.join(", ")}.`
+            );
+        }
+
+        // Read the row again so success reflects persisted database values,
+        // rather than only the UPDATE response representation.
+        const {
+            data: reloadedProfile,
+            error: reloadError
+        } = await client
+            .from("profiles")
+            .select("*")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (reloadError) {
+            throw new Error(
+                `The update returned the expected profile, but verifying it with a fresh read failed. ${formatSupabaseError(reloadError)}`
+            );
+        }
+
+        if (!reloadedProfile) {
+            throw new Error(
+                "The profile row could not be found when verifying the saved changes."
+            );
+        }
+
+        if (reloadedProfile.id !== user.id) {
+            throw new Error(
+                "The verification read returned a profile row that does not belong to the signed-in account."
+            );
+        }
+
+        const reloadedMismatches = getProfileValueMismatches(
+            expectedFields,
+            reloadedProfile
+        );
+
+        if (reloadedMismatches.length > 0) {
+            throw new Error(
+                `The profile row was found, but its saved values still differ for: ${reloadedMismatches.join(", ")}.`
+            );
+        }
+
+        userProfile = reloadedProfile;
 
         console.log("SOLACE profile updated.");
 
@@ -427,6 +524,44 @@ async function updateUserProfile(updates) {
         throw error;
 
     }
+
+}
+
+
+function getProfileValueMismatches(expected, actual) {
+
+    return Object.entries(expected)
+        .filter(([field, expectedValue]) => {
+            const actualValue = actual?.[field];
+
+            if (Array.isArray(expectedValue)) {
+                return !Array.isArray(actualValue) ||
+                    JSON.stringify(actualValue) !== JSON.stringify(expectedValue);
+            }
+
+            return actualValue !== expectedValue;
+        })
+        .map(([field]) => field);
+
+}
+
+
+function formatSupabaseError(error) {
+
+    if (!error || typeof error !== "object") {
+        return "Supabase returned an unknown error.";
+    }
+
+    const parts = [
+        error.message,
+        error.details && `Details: ${error.details}`,
+        error.hint && `Hint: ${error.hint}`,
+        error.code && `Code: ${error.code}`
+    ].filter(Boolean);
+
+    return parts.length > 0
+        ? parts.join(" ")
+        : "Supabase returned an unknown error.";
 
 }
 
@@ -456,6 +591,9 @@ async function initialiseProfilePage() {
 
     try {
 
+        document.body.style.visibility = "hidden";
+        setProfilePageLoading(true);
+
         const client = await initializeSupabase();
 
         const {
@@ -472,7 +610,7 @@ async function initialiseProfilePage() {
             return;
         }
 
-        setProfilePageLoading(true);
+        await loadProfileRecentConversations(session);
 
         const profile = await loadUserProfile();
 
@@ -491,6 +629,13 @@ async function initialiseProfilePage() {
                 handleProfileFormSubmit
             );
 
+        document
+            .getElementById("profile-cancel-button")
+            ?.addEventListener("click", handleProfileCancel);
+
+        initialiseProfilePageControls();
+
+        document.body.style.visibility = "visible";
         setProfilePageLoading(false);
 
         setProfileStatus(
@@ -505,6 +650,7 @@ async function initialiseProfilePage() {
             error
         );
 
+        document.body.style.visibility = "visible";
         setProfilePageLoading(false);
 
         setProfileStatus(
@@ -513,6 +659,155 @@ async function initialiseProfilePage() {
         );
 
     }
+
+}
+
+
+async function loadProfileRecentConversations(session) {
+
+    const list = document.getElementById("profile-conversation-list");
+
+    if (!list) {
+        return;
+    }
+
+    list.setAttribute("aria-busy", "true");
+
+    try {
+
+        const response = await fetch("/api/chat/conversations", {
+            headers: {
+                "Authorization": `Bearer ${session.access_token}`
+            }
+        });
+
+        const responseText = await response.text();
+        let result = {};
+
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            throw new Error("The server returned an invalid response.");
+        }
+
+        if (response.status === 401) {
+            window.location.replace("/");
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(result.error || "Unable to load recent conversations.");
+        }
+
+        const conversations = Array.isArray(result.conversations)
+            ? result.conversations
+            : [];
+
+        list.replaceChildren();
+
+        if (conversations.length === 0) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "empty-conversations";
+            emptyState.textContent = "Your conversations will appear here.";
+            list.appendChild(emptyState);
+            return;
+        }
+
+        conversations.forEach(conversation => {
+            if (typeof conversation.id !== "string") {
+                return;
+            }
+
+            const link = document.createElement("a");
+            link.className = "conversation-item";
+            link.href = `/pages/chat.html?conversationId=${encodeURIComponent(conversation.id)}`;
+            link.textContent = conversation.title || "Conversation";
+            link.title = conversation.title || "Conversation";
+            list.appendChild(link);
+        });
+
+        if (list.childElementCount === 0) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "empty-conversations";
+            emptyState.textContent = "Unable to display recent conversations.";
+            list.appendChild(emptyState);
+        }
+
+    } catch (error) {
+
+        console.error("PROFILE CONVERSATION LIST ERROR:", error);
+        list.replaceChildren();
+
+        const errorState = document.createElement("p");
+        errorState.className = "empty-conversations";
+        errorState.textContent = "Recent conversations couldn't be loaded. Refresh to try again.";
+        errorState.setAttribute("role", "status");
+        list.appendChild(errorState);
+
+    } finally {
+
+        list.setAttribute("aria-busy", "false");
+
+    }
+
+}
+
+
+function initialiseProfilePageControls() {
+
+    const themeButton = document.getElementById("theme-toggle");
+    const menuButton = document.getElementById("mobile-menu-button");
+    const sidebar = document.getElementById("chat-sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
+
+    const applyTheme = theme => {
+        const safeTheme = theme === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", safeTheme);
+
+        if (themeButton) {
+            themeButton.setAttribute(
+                "aria-label",
+                safeTheme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            );
+            const icon = themeButton.querySelector(".theme-icon");
+            if (icon) icon.textContent = safeTheme === "dark" ? "☼" : "☾";
+        }
+    };
+
+    try {
+        applyTheme(localStorage.getItem("solace-theme"));
+    } catch (error) {
+        applyTheme("dark");
+    }
+
+    themeButton?.addEventListener("click", () => {
+        const nextTheme = document.documentElement.getAttribute("data-theme") === "dark"
+            ? "light"
+            : "dark";
+        applyTheme(nextTheme);
+        try {
+            localStorage.setItem("solace-theme", nextTheme);
+        } catch (error) {
+            console.warn("Unable to save the selected theme:", error);
+        }
+    });
+
+    const closeSidebar = () => {
+        sidebar?.classList.remove("open");
+        overlay?.classList.remove("active");
+        menuButton?.setAttribute("aria-expanded", "false");
+    };
+
+    menuButton?.addEventListener("click", () => {
+        const isOpen = sidebar?.classList.toggle("open") || false;
+        overlay?.classList.toggle("active", isOpen);
+        menuButton.setAttribute("aria-expanded", String(isOpen));
+    });
+
+    overlay?.addEventListener("click", closeSidebar);
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeSidebar();
+    });
 
 }
 
@@ -559,13 +854,18 @@ function populateProfileForm(profile) {
         profile.avoid_preferences || []
     );
 
-    const profileName = document.getElementById(
-        "profile-heading-name"
-    );
+    const sidebarName = document.getElementById("profile-sidebar-name");
+    const sidebarInitial = document.getElementById("profile-sidebar-initial");
 
-    if (profileName) {
-        profileName.textContent =
-            profile.display_name || "Your profile";
+    if (sidebarName) {
+        sidebarName.textContent = profile.display_name || "Profile settings";
+    }
+
+    if (sidebarInitial) {
+        sidebarInitial.textContent = (profile.display_name || "U")
+            .trim()
+            .charAt(0)
+            .toUpperCase();
     }
 
 }
@@ -664,6 +964,14 @@ async function handleProfileFormSubmit(event) {
 
     event.preventDefault();
 
+    if (profileSaving) return;
+
+    const form = document.getElementById("profile-form");
+
+    if (!form.reportValidity()) return;
+
+    profileSaving = true;
+
     const saveButton = document.getElementById(
         "profile-save-button"
     );
@@ -703,8 +1011,9 @@ async function handleProfileFormSubmit(event) {
 
     try {
 
+        setProfilePageLoading(true);
+
         if (saveButton) {
-            saveButton.disabled = true;
             saveButton.textContent = "Saving...";
         }
 
@@ -732,12 +1041,24 @@ async function handleProfileFormSubmit(event) {
 
     } finally {
 
+        profileSaving = false;
+        setProfilePageLoading(false);
+
         if (saveButton) {
-            saveButton.disabled = false;
             saveButton.textContent = "Save changes";
         }
 
     }
+
+}
+
+
+function handleProfileCancel() {
+
+    if (!userProfile || profileSaving) return;
+
+    populateProfileForm(userProfile);
+    setProfileStatus("Unsaved changes discarded.", "info");
 
 }
 

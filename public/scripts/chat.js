@@ -22,16 +22,18 @@
 // =========================================
 
 const CHAT_API_URL = "/api/chat";
+const CHAT_CONVERSATIONS_URL = "/api/chat/conversations";
 
 const MAX_MESSAGE_LENGTH = 4000;
-const MAX_HISTORY_ITEMS = 12;
 
 let chatSupabase = null;
 let chatSession = null;
 let chatProfile = null;
 
-let conversationHistory = [];
+let activeConversationId = null;
+let chatConversations = [];
 let isSendingMessage = false;
+let isLoadingConversation = false;
 
 
 // =========================================
@@ -54,6 +56,37 @@ document.addEventListener("DOMContentLoaded", async () => {
         updateChatIdentity();
         updateThemeIcon();
         updateComposerState();
+
+        const hasInitialPrompt = hasPendingInitialPrompt();
+        const chatUrl = new URL(window.location.href);
+        const requestedConversationId = chatUrl.searchParams.get("conversationId");
+        const startNewRequested = chatUrl.searchParams.get("new") === "1";
+
+        try {
+            await loadConversationList({
+                restoreActiveConversation:
+                    !hasInitialPrompt &&
+                    !requestedConversationId &&
+                    !startNewRequested
+            });
+
+            if (requestedConversationId) {
+                const isOwnedConversation = chatConversations.some(
+                    conversation => conversation.id === requestedConversationId
+                );
+
+                if (isOwnedConversation) {
+                    await openSavedConversation(requestedConversationId);
+                } else {
+                    showChatError("That conversation could not be found.");
+                }
+            } else if (startNewRequested) {
+                startNewConversation();
+            }
+        } catch (error) {
+            console.error("SOLACE CONVERSATION LIST ERROR:", error);
+            showChatError("Your recent conversations couldn't be loaded.");
+        }
 
         handleInitialPrompt();
 
@@ -164,6 +197,251 @@ async function loadChatProfile() {
 }
 
 
+function getActiveConversationStorageKey() {
+    return `solace-active-conversation:${chatSession?.user?.id || "unknown"}`;
+}
+
+
+function storeActiveConversationId(conversationId) {
+
+    try {
+        if (conversationId) {
+            localStorage.setItem(
+                getActiveConversationStorageKey(),
+                conversationId
+            );
+        }
+    } catch (error) {
+        console.warn("Unable to remember the active conversation:", error);
+    }
+
+}
+
+
+function clearStoredActiveConversationId() {
+
+    try {
+        localStorage.removeItem(getActiveConversationStorageKey());
+    } catch (error) {
+        console.warn("Unable to clear the remembered conversation:", error);
+    }
+
+}
+
+
+function hasPendingInitialPrompt() {
+
+    try {
+        return Boolean(
+            new URL(window.location.href).searchParams.get("prompt") ||
+            sessionStorage.getItem("solace-pending-chat-prompt")
+        );
+    } catch (error) {
+        return new URL(window.location.href).searchParams.has("prompt");
+    }
+
+}
+
+
+async function requestChatApi(url, options = {}) {
+
+    if (!chatSession?.access_token) {
+        window.location.replace("/");
+        throw new Error("Your session has expired. Please log in again.");
+    }
+
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${chatSession.access_token}`,
+            ...(options.headers || {})
+        }
+    });
+
+    const responseText = await response.text();
+    let result;
+
+    try {
+        result = responseText ? JSON.parse(responseText) : {};
+    } catch {
+        throw new Error("The server returned an invalid response. Please try again.");
+    }
+
+    if (response.status === 401) {
+        alert("Your session has expired. Please log in again.");
+        window.location.replace("/");
+        throw new Error("Your session has expired. Please log in again.");
+    }
+
+    if (!response.ok) {
+        const error = new Error(
+            result.error || "The request could not be completed. Please try again."
+        );
+        error.chatResponse = result;
+        throw error;
+    }
+
+    return result;
+
+}
+
+
+async function loadConversationList({ restoreActiveConversation = false } = {}) {
+
+    const result = await requestChatApi(CHAT_CONVERSATIONS_URL);
+
+    chatConversations = Array.isArray(result.conversations)
+        ? result.conversations
+        : [];
+
+    renderConversationList(chatConversations);
+
+    if (!restoreActiveConversation) {
+        return;
+    }
+
+    let storedConversationId = null;
+
+    try {
+        storedConversationId = localStorage.getItem(
+            getActiveConversationStorageKey()
+        );
+    } catch (error) {
+        console.warn("Unable to read the remembered conversation:", error);
+    }
+
+    const isOwnedConversation = chatConversations.some(
+        conversation => conversation.id === storedConversationId
+    );
+
+    if (storedConversationId && isOwnedConversation) {
+        await openSavedConversation(storedConversationId);
+    } else if (storedConversationId) {
+        clearStoredActiveConversationId();
+    }
+
+}
+
+
+async function refreshConversationListSafely() {
+
+    try {
+        await loadConversationList();
+    } catch (error) {
+        console.error("SOLACE CONVERSATION LIST ERROR:", error);
+        showChatError("Your message was saved, but the recent conversation list couldn't refresh.");
+    }
+
+}
+
+
+function renderConversationList(conversations) {
+
+    const list = document.getElementById("conversation-list");
+
+    if (!list) {
+        return;
+    }
+
+    list.replaceChildren();
+
+    if (!conversations.length) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "empty-conversations";
+        emptyState.textContent = "Your conversations will appear here.";
+        list.appendChild(emptyState);
+        return;
+    }
+
+    conversations.forEach(conversation => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "conversation-item";
+        button.dataset.conversationId = conversation.id;
+        button.textContent = conversation.title || "Conversation";
+        button.title = conversation.title || "Conversation";
+
+        if (conversation.id === activeConversationId) {
+            button.classList.add("active");
+            button.setAttribute("aria-current", "true");
+        }
+
+        list.appendChild(button);
+    });
+
+}
+
+
+async function openSavedConversation(conversationId) {
+
+    if (
+        !conversationId ||
+        isSendingMessage ||
+        isLoadingConversation
+    ) {
+        return;
+    }
+
+    isLoadingConversation = true;
+    updateComposerState();
+
+    try {
+
+        const result = await requestChatApi(
+            `${CHAT_CONVERSATIONS_URL}/${encodeURIComponent(conversationId)}`
+        );
+
+        if (
+            !result.conversation ||
+            result.conversation.id !== conversationId ||
+            !Array.isArray(result.messages)
+        ) {
+            throw new Error("The server returned an invalid conversation.");
+        }
+
+        activeConversationId = result.conversation.id;
+        storeActiveConversationId(activeConversationId);
+
+        const messageList = document.getElementById("message-list");
+        const welcomeScreen = document.getElementById("welcome-screen");
+
+        messageList?.replaceChildren();
+        clearChatErrors();
+
+        if (welcomeScreen) {
+            welcomeScreen.hidden = result.messages.length > 0;
+        }
+
+        result.messages.forEach(message => {
+            if (!["user", "model", "assistant"].includes(message.role)) {
+                return;
+            }
+
+            appendMessage(
+                message.role === "user" ? "user" : "model",
+                message.content
+            );
+        });
+
+        renderConversationList(chatConversations);
+        closeMobileSidebar();
+
+    } catch (error) {
+
+        console.error("SOLACE CONVERSATION LOAD ERROR:", error);
+        showChatError(error.message || "Unable to open this conversation.");
+
+    } finally {
+
+        isLoadingConversation = false;
+        updateComposerState();
+
+    }
+
+}
+
+
 function updateChatIdentity() {
 
     const name = chatProfile?.display_name?.trim() || "User";
@@ -205,6 +483,7 @@ function initialiseChatControls() {
     const menuButton = document.getElementById("mobile-menu-button");
     const sidebar = document.getElementById("chat-sidebar");
     const overlay = document.getElementById("sidebar-overlay");
+    const conversationList = document.getElementById("conversation-list");
 
     const groundingButton = document.getElementById(
         "grounding-exercise-link"
@@ -266,7 +545,21 @@ function initialiseChatControls() {
     // New conversation
 
     if (newChatButton) {
-        newChatButton.addEventListener("click", resetChat);
+        newChatButton.addEventListener("click", startNewConversation);
+    }
+
+    if (conversationList) {
+        conversationList.addEventListener("click", event => {
+            const conversationButton = event.target.closest(
+                "[data-conversation-id]"
+            );
+
+            if (!conversationButton || isSendingMessage || isLoadingConversation) {
+                return;
+            }
+
+            openSavedConversation(conversationButton.dataset.conversationId);
+        });
     }
 
 
@@ -354,6 +647,7 @@ function updateComposerState() {
     sendButton.disabled =
         !message ||
         isSendingMessage ||
+        isLoadingConversation ||
         message.length > MAX_MESSAGE_LENGTH;
 
 }
@@ -404,7 +698,7 @@ function scrollChatToBottom() {
 
 async function sendChatMessage(prompt = null) {
 
-    if (isSendingMessage) {
+    if (isSendingMessage || isLoadingConversation) {
         return;
     }
 
@@ -454,9 +748,8 @@ async function sendChatMessage(prompt = null) {
     }
 
 
-    // Render user message
-
-    appendMessage("user", message);
+    // Render optimistically, then remove and restore the input if persistence fails.
+    const pendingUserMessage = appendMessage("user", message);
 
 
     // Display typing indicator
@@ -466,70 +759,28 @@ async function sendChatMessage(prompt = null) {
 
     try {
 
-        const response = await fetch(CHAT_API_URL, {
-
+        const result = await requestChatApi(CHAT_API_URL, {
             method: "POST",
-
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${chatSession.access_token}`
-            },
-
             body: JSON.stringify({
-
                 message,
-
-                history: conversationHistory.slice(-MAX_HISTORY_ITEMS)
-
+                ...(activeConversationId
+                    ? { conversationId: activeConversationId }
+                    : {})
             })
-
         });
 
+        if (
+            !result.conversationId ||
+            !result.reply ||
+            typeof result.reply !== "string"
+        ) {
 
-        // Parse server response safely
-
-        const responseText = await response.text();
-
-        let result;
-
-        try {
-
-            result = JSON.parse(responseText);
-
-        } catch {
-
-            throw new Error(
-                "The server returned an invalid response. Please try again."
-            );
+            throw new Error("SOLACE returned an incomplete conversation response.");
 
         }
 
-
-        if (response.status === 401) {
-
-            alert("Your session has expired. Please log in again.");
-
-            window.location.replace("/");
-
-            return;
-
-        }
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                result.error || "Unable to generate a response."
-            );
-
-        }
-
-
-        if (!result.reply || typeof result.reply !== "string") {
-
-            throw new Error("SOLACE returned an empty response.");
-
-        }
+        activeConversationId = result.conversationId;
+        storeActiveConversationId(activeConversationId);
 
 
         removeTypingIndicator(typingIndicator);
@@ -540,22 +791,7 @@ async function sendChatMessage(prompt = null) {
         appendMessage("model", result.reply);
 
 
-        // Store conversation context
-
-        conversationHistory.push(
-            {
-                role: "user",
-                content: message
-            },
-            {
-                role: "model",
-                content: result.reply
-            }
-        );
-
-        conversationHistory = conversationHistory.slice(
-            -MAX_HISTORY_ITEMS
-        );
+        await refreshConversationListSafely();
 
 
     } catch (error) {
@@ -563,6 +799,48 @@ async function sendChatMessage(prompt = null) {
         console.error("SOLACE MESSAGE ERROR:", error);
 
         removeTypingIndicator(typingIndicator);
+
+        const failure = error.chatResponse || {};
+
+        if (failure.userMessageSaved === true) {
+
+            if (failure.conversationId) {
+                activeConversationId = failure.conversationId;
+                storeActiveConversationId(activeConversationId);
+            }
+
+            if (
+                failure.assistantMessageSaved === true &&
+                typeof failure.reply === "string" &&
+                failure.reply.trim()
+            ) {
+                appendMessage("model", failure.reply);
+            }
+
+            await refreshConversationListSafely();
+
+        } else {
+
+            pendingUserMessage?.remove();
+
+            const messageList = document.getElementById("message-list");
+            const welcomeScreen = document.getElementById("welcome-screen");
+
+            if (
+                !activeConversationId &&
+                messageList &&
+                !messageList.querySelector(".chat-message") &&
+                welcomeScreen
+            ) {
+                welcomeScreen.hidden = false;
+            }
+
+            if (input) {
+                input.value = message;
+                autoResizeInput();
+            }
+
+        }
 
         showChatError(
             error.message || "Something went wrong. Please try again."
@@ -645,6 +923,8 @@ function appendMessage(role, content) {
     messageList.appendChild(message);
 
     scrollChatToBottom();
+
+    return message;
 
 }
 
@@ -743,17 +1023,28 @@ function showChatError(message) {
 }
 
 
+function clearChatErrors() {
+
+    document.querySelectorAll(".message-error").forEach(error => {
+        error.remove();
+    });
+
+}
+
+
 // =========================================
 // 12. RESET CONVERSATION
 // =========================================
 
-function resetChat() {
+function startNewConversation() {
 
-    if (isSendingMessage) {
+    if (isSendingMessage || isLoadingConversation) {
         return;
     }
 
-    conversationHistory = [];
+    activeConversationId = null;
+    clearStoredActiveConversationId();
+    renderConversationList(chatConversations);
 
     const messageList = document.getElementById("message-list");
     const welcomeScreen = document.getElementById("welcome-screen");
@@ -773,6 +1064,8 @@ function resetChat() {
         input.style.height = "auto";
 
     }
+
+    clearChatErrors();
 
     updateComposerState();
 
