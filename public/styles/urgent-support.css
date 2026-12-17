@@ -1,0 +1,436 @@
+
+/*
+ * =========================================
+ * SOLACE - URGENT SUPPORT MODAL
+ * India-specific emergency support interface.
+ * =========================================
+ */
+
+
+/* =========================================
+   01. MODAL OVERLAY
+========================================= */
+
+.urgent-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 11000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding: 24px 16px;
+
+    background: rgba(8, 15, 27, 0.68);
+
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.urgent-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+/* =========================================
+   02. MODAL CONTAINER
+========================================= */
+
+.urgent-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 550px;
+
+    margin: auto;
+    flex-shrink: 0;
+
+    padding: 34px 36px 27px;
+
+    background: var(--auth-background, #18263D);
+    border: 1px solid var(--auth-border, rgba(145, 169, 206, 0.2));
+    border-radius: 19px;
+
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.28);
+
+    transform: translateY(14px) scale(0.985);
+    transition: transform 0.25s ease;
+}
+
+.urgent-overlay.is-open .urgent-modal {
+    transform: translateY(0) scale(1);
+}
+
+
+/* =========================================
+   03. CLOSE BUTTON
+========================================= */
+
+.urgent-close {
+    appearance: none;
+    -webkit-appearance: none;
+
+    position: absolute;
+    top: 17px;
+    right: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    background: var(--auth-surface, #223653);
+    border: 1px solid var(--auth-border, rgba(145, 169, 206, 0.2));
+    border-radius: 9px;
+
+    color: var(--auth-secondary, #A5B3C9);
+
+    font-family: "Inter", sans-serif;
+    font-size: 25px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease;
+}
+
+.urgent-close:hover {
+    color: var(--auth-text, #E6EDF8);
+    background: var(--auth-surface-hover, #2B4263);
+}
+
+
+/* =========================================
+   04. HEADING
+========================================= */
+
+.urgent-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding-right: 38px;
+    margin-bottom: 17px;
+}
+
+.urgent-heading-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+
+    background: rgba(201, 119, 91, 0.12);
+    border: 1px solid rgba(201, 119, 91, 0.2);
+    border-radius: 11px;
+
+    color: #D98D75;
+}
+
+.urgent-heading-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+.urgent-heading h2 {
+    margin: 0;
+
+    color: var(--auth-text, #E6EDF8);
+
+    font-family: "Manrope", sans-serif;
+    font-size: 1.5rem;
+    font-weight: 750;
+    letter-spacing: -0.7px;
+}
+
+
+/* =========================================
+   05. INTRODUCTION
+========================================= */
+
+.urgent-description {
+    margin: 0 0 22px;
+
+    color: var(--auth-secondary, #A5B3C9);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.91rem;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   06. RESOURCE CARDS
+========================================= */
+
+.urgent-resource {
+    padding: 18px 19px;
+
+    background: var(--auth-surface, #223653);
+    border: 1px solid var(--auth-border, rgba(145, 169, 206, 0.2));
+    border-radius: 13px;
+
+    margin-bottom: 13px;
+}
+
+.urgent-resource-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 9px;
+}
+
+.urgent-resource-indicator {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+
+    background: #D98D75;
+    border-radius: 50%;
+}
+
+.urgent-mental-health .urgent-resource-indicator {
+    background: #83B99B;
+}
+
+.urgent-resource-heading h3 {
+    margin: 0;
+
+    color: var(--auth-text, #E6EDF8);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.91rem;
+    font-weight: 700;
+}
+
+.urgent-resource > p {
+    margin: 0 0 13px;
+
+    color: var(--auth-secondary, #A5B3C9);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.83rem;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   07. CONTACT LINKS
+========================================= */
+
+.urgent-contact-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    min-height: 48px;
+    padding: 9px 13px;
+
+    background: var(--auth-background, #18263D);
+    border: 1px solid var(--auth-border, rgba(145, 169, 206, 0.2));
+    border-radius: 9px;
+
+    color: var(--auth-text, #E6EDF8);
+    text-decoration: none;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.urgent-contact-link:hover {
+    border-color: var(--auth-primary, #91A9CE);
+    background: var(--auth-surface-hover, #2B4263);
+}
+
+.urgent-contact-number {
+    font-family: "Manrope", sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.urgent-contact-action {
+    flex: 1;
+
+    color: var(--auth-secondary, #A5B3C9);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.79rem;
+    font-weight: 500;
+}
+
+.urgent-contact-link svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+
+    color: var(--auth-primary, #91A9CE);
+}
+
+.urgent-alternative {
+    margin: 10px 0 0 !important;
+
+    font-size: 0.76rem !important;
+}
+
+.urgent-alternative a {
+    color: var(--auth-primary, #91A9CE);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+
+/* =========================================
+   08. DISCLAIMER
+========================================= */
+
+.urgent-disclaimer {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-top: 19px;
+    padding: 13px 14px;
+
+    background: rgba(145, 169, 206, 0.07);
+    border: 1px solid var(--auth-border, rgba(145, 169, 206, 0.2));
+    border-radius: 10px;
+}
+
+.urgent-disclaimer svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+    color: var(--auth-muted, #8193AE);
+}
+
+.urgent-disclaimer p {
+    margin: 0;
+
+    color: var(--auth-secondary, #A5B3C9);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.77rem;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   09. FOOTER
+========================================= */
+
+.urgent-footer {
+    margin: 18px 0 0;
+
+    color: var(--auth-muted, #8193AE);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+
+    text-align: center;
+}
+
+
+/* =========================================
+   10. ACCESSIBILITY
+========================================= */
+
+.urgent-modal button:focus-visible,
+.urgent-modal a:focus-visible {
+    outline: 2px solid var(--auth-primary, #91A9CE);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   11. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+
+    .urgent-overlay {
+        padding: 16px 12px;
+    }
+
+    .urgent-modal {
+        padding: 29px 22px 22px;
+        border-radius: 16px;
+    }
+
+    .urgent-heading h2 {
+        font-size: 1.3rem;
+    }
+
+    .urgent-resource {
+        padding: 15px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .urgent-modal {
+        padding: 27px 17px 20px;
+    }
+
+    .urgent-heading {
+        gap: 9px;
+    }
+
+    .urgent-heading h2 {
+        font-size: 1.18rem;
+    }
+
+    .urgent-contact-action {
+        font-size: 0.72rem;
+    }
+
+}
+
+
+/* =========================================
+   12. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .urgent-overlay,
+    .urgent-modal,
+    .urgent-close,
+    .urgent-contact-link {
+        transition: none;
+    }
+
+}

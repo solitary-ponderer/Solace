@@ -99,8 +99,14 @@
     <!-- Dashboard-specific styles -->
     <link rel="stylesheet" href="/styles/dashboard.css">
 
+    <!-- Authentication modal styles -->
+    <link rel="stylesheet" href="/styles/auth-modal.css">
+
     <!-- Onboarding modal styles -->
     <link rel="stylesheet" href="/styles/onboarding.css">
+
+    <!-- Urgent support modal styles -->
+    <link rel="stylesheet" href="/styles/urgent-support.css">
 
 </head>
 
@@ -141,22 +147,41 @@
 
             <!-- Urgent help -->
             <button class="urgent-button" type="button">
-                <span>◎</span>
+                <span class="urgent-icon">◎</span>
                 Get urgent help
             </button>
+
+            <!-- Navigation divider -->
+            <span class="nav-divider"></span>
 
             <!-- Guest navigation -->
             <div class="guest-actions" id="guest-actions">
 
-                <a href="/pages/login.html" class="login-link">
-                    Sign in
-                </a>
+                <button
+                    class="login-link"
+                    id="auth-open-login"
+                    type="button"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4"
+                            stroke="currentColor" stroke-width="1.7"/>
+                        <path d="M5 21C5 17.7 8.1 15 12 15C15.9 15 19 17.7 19 21"
+                            stroke="currentColor" stroke-width="1.7"
+                            stroke-linecap="round"/>
+                    </svg>
+                    Log in
+                </button>
 
-                <a href="/pages/register.html" class="signup-button">
-                    Register
-                </a>
+                <button
+                    class="signup-button"
+                    id="auth-open-register"
+                    type="button"
+                >
+                    Sign up
+                </button>
 
             </div>
+
 
             <!-- PROFILE CONTAINER -->
             <!-- Visible to guests and authenticated users -->
@@ -187,23 +212,23 @@
                         hidden
                     >
 
-                        <a
-                            href="/pages/login.html"
+                        <button
+                            type="button"
                             class="profile-menu-item"
                             id="guest-login-link"
                         >
                             <span>↪</span>
                             Sign in
-                        </a>
+                        </button>
 
-                        <a
-                            href="/pages/register.html"
+                        <button
+                            type="button"
                             class="profile-menu-item"
                             id="guest-register-link"
                         >
                             <span>♙</span>
                             Register
-                        </a>
+                        </button>
 
                         <div class="profile-menu-divider"></div>
 
@@ -302,69 +327,18 @@
             </div>
 
 
-            <!-- Temporary mascot illustration -->
+            <!-- MASCOT DISPLAY -->
             <div class="mascot-area">
 
                 <div class="mascot-orbit orbit-one"></div>
                 <div class="mascot-orbit orbit-two"></div>
 
                 <div class="mascot">
-
-                    <svg viewBox="0 0 120 120" fill="none">
-
-                        <path
-                            d="M28 42 25 15 47 29M92 42 95 15 73 29"
-                            stroke="#52688E"
-                            stroke-width="3"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
-
-                        <path
-                            d="M25 49C25 25 42 17 60 17S95 25 95 49V78C95 96 79 106 60 106S25 96 25 78V49Z"
-                            fill="#E9EDF9"
-                            stroke="#52688E"
-                            stroke-width="2.5"
-                        />
-
-                        <circle
-                            cx="44"
-                            cy="59"
-                            r="12"
-                            fill="#C9D5EB"
-                            stroke="#52688E"
-                            stroke-width="2"
-                        />
-
-                        <circle
-                            cx="76"
-                            cy="59"
-                            r="12"
-                            fill="#C9D5EB"
-                            stroke="#52688E"
-                            stroke-width="2"
-                        />
-
-                        <circle cx="44" cy="59" r="5" fill="#344B70"/>
-                        <circle cx="76" cy="59" r="5" fill="#344B70"/>
-
-                        <path
-                            d="M56 73 60 77 64 73"
-                            stroke="#52688E"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
-
-                        <path
-                            d="M42 88Q60 98 78 88"
-                            stroke="#52688E"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                        />
-
-                    </svg>
-
+                    <img
+                        id="dashboard-mascot"
+                        src="/assets/mascots/milo.png"
+                        alt="Milo, your SOLACE companion"
+                    >
                 </div>
 
                 <span class="mascot-star star-one">✦</span>
@@ -394,7 +368,13 @@
 
                 </div>
 
-                <button class="secondary-button" type="button">
+                <!-- MASCOT SWITCH BUTTON -->
+                <button
+                    class="secondary-button"
+                    id="switch-mascot"
+                    type="button"
+                    aria-label="Switch between Milo and Mimi"
+                >
                     <span>↻</span>
                     Switch mascot
                 </button>
@@ -561,12 +541,29 @@
 
     </main>
 
+
     <!-- =========================================
-     ONBOARDING COMPONENT CONTAINER
-     onboarding.js loads onboarding.html here.
+         ONBOARDING COMPONENT CONTAINER
+         onboarding.js loads onboarding.html here.
     ========================================== -->
 
     <div id="onboarding-root"></div>
+
+
+    <!-- =========================================
+         AUTHENTICATION COMPONENT CONTAINER
+         auth.js loads auth-modal.html here.
+    ========================================== -->
+
+    <div id="auth-modal-root"></div>
+
+
+    <!-- =========================================
+         URGENT SUPPORT COMPONENT CONTAINER
+         urgent-support.js loads urgent-support.html here.
+    ========================================== -->
+
+    <div id="urgent-support-root"></div>
 
 
     <!-- =========================================
@@ -579,6 +576,9 @@
     <!-- Shared Supabase client -->
     <script src="/scripts/supabase.js"></script>
 
+    <!-- Authentication modal -->
+    <script src="/scripts/auth.js"></script>
+
     <!-- Dashboard authentication -->
     <script src="/scripts/dashboard.js"></script>
 
@@ -590,6 +590,50 @@
 
     <!-- Mandatory onboarding -->
     <script src="/scripts/onboarding.js"></script>
+
+    <!-- Urgent support functionality -->
+    <script src="/scripts/urgent-support.js"></script>
+
+    <!-- Mascot switching -->
+    <script src="/scripts/mascot.js"></script>
+
+
+    <!-- =========================================
+         MASCOT SWITCHING
+         Switches between Milo and Mimi.
+    ========================================== -->
+
+    <script>
+        (() => {
+            const mascotImage = document.getElementById("dashboard-mascot");
+            const switchButton = document.getElementById("switch-mascot");
+
+            if (!mascotImage || !switchButton) return;
+
+            const mascots = [
+                {
+                    src: "/assets/mascots/milo.png",
+                    alt: "Milo, your SOLACE companion"
+                },
+                {
+                    src: "/assets/mascots/mimi.png",
+                    alt: "Mimi, your SOLACE companion"
+                }
+            ];
+
+            let currentMascot = 0;
+
+            switchButton.addEventListener("click", () => {
+
+                currentMascot = (currentMascot + 1) % mascots.length;
+
+                mascotImage.src = mascots[currentMascot].src;
+                mascotImage.alt = mascots[currentMascot].alt;
+
+            });
+
+        })();
+    </script>
 
 </body>
 

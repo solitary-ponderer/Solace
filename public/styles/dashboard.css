@@ -244,6 +244,7 @@ body {
 }
 
 
+
 /* =========================================
    MASCOT ILLUSTRATION
 ========================================= */
@@ -261,9 +262,9 @@ body {
 }
 
 .mascot {
-    width: 112px;
-    height: 112px;
-    padding: 7px;
+    width: 150px;
+    height: 150px;
+    padding: 0;
 
     position: relative;
     z-index: 2;
@@ -272,17 +273,30 @@ body {
     align-items: center;
     justify-content: center;
 
-    background: rgba(237, 242, 252, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 50%;
+    background: transparent !important;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
 
-    box-shadow: 0 0 35px rgba(255, 255, 255, 0.2);
+    overflow: visible;
 }
 
-.mascot svg {
+.mascot img {
     width: 100%;
     height: 100%;
+
+    display: block;
+
+    object-fit: contain;
+    object-position: center;
+
+    background: transparent;
+
+    image-rendering: pixelated;
+    transition: opacity 0.2s ease;
 }
+
+/* Mascot orbit */
 
 .mascot-orbit {
     width: 145px;
@@ -306,7 +320,7 @@ body {
 .mascot-star {
     position: absolute;
     z-index: 3;
-    color: #FFFFFF;
+    color: white;
 }
 
 .star-one {
@@ -786,11 +800,6 @@ body {
     color: var(--dashboard-text);
 }
 
-:root[data-theme="dark"] .mascot {
-    background: rgba(237, 242, 252, 0.95);
-}
-
-
 /* =========================================
    RESPONSIVE DESIGN
 ========================================= */
@@ -947,7 +956,7 @@ body {
 }
 
 /* =========================================
-   PROFILE DROPDOWN
+   PROFILE DROPDOWNf
 ========================================= */
 
 .profile-container {

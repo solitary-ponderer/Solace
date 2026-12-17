@@ -1,0 +1,1049 @@
+
+/*
+ * =========================================
+ * SOLACE - AUTHENTICATION MODAL
+ * Shared login and registration interface.
+ * =========================================
+ */
+
+
+/* =========================================
+   01. AUTHENTICATION THEME VARIABLES
+========================================= */
+
+:root {
+    --auth-overlay: rgba(8, 15, 27, 0.76);
+
+    --auth-background: #18263D;
+    --auth-surface: #223653;
+    --auth-surface-hover: #2B4263;
+
+    --auth-primary: #91A9CE;
+    --auth-primary-hover: #AFC1DE;
+
+    --auth-text: #E6EDF8;
+    --auth-secondary: #A5B3C9;
+    --auth-muted: #8193AE;
+
+    --auth-border: rgba(145, 169, 206, 0.20);
+    --auth-input-background: #142238;
+
+    --auth-error: #F28B82;
+    --auth-success: #8BC9A4;
+
+    --auth-radius: 14px;
+    --auth-transition: 0.2s ease;
+}
+
+
+/* LIGHT THEME */
+
+[data-theme="light"] {
+    --auth-overlay: rgba(24, 38, 61, 0.48);
+
+    --auth-background: #FAFBFE;
+    --auth-surface: #EDF2FA;
+    --auth-surface-hover: #E3EAF5;
+
+    --auth-primary: #344B70;
+    --auth-primary-hover: #263B5C;
+
+    --auth-text: #26364F;
+    --auth-secondary: #68758A;
+    --auth-muted: #8996A9;
+
+    --auth-border: #DFE6F0;
+    --auth-input-background: #F3F6FB;
+
+    --auth-error: #C44747;
+    --auth-success: #32845A;
+}
+
+
+/* =========================================
+   02. HIDDEN ELEMENT HANDLING
+========================================= */
+
+.auth-overlay [hidden],
+.auth-panel[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   03. NAVBAR AUTHENTICATION CONTROLS
+========================================= */
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+
+/* Urgent help button */
+
+.nav-actions .urgent-button {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 44px;
+    padding: 0 16px;
+
+    background: transparent;
+    border: 1px dashed var(--auth-border);
+    border-radius: 11px;
+
+    color: var(--auth-text);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background var(--auth-transition),
+        border-color var(--auth-transition);
+}
+
+.nav-actions .urgent-button:hover {
+    background: var(--auth-surface);
+    border-color: var(--auth-primary);
+}
+
+.urgent-icon {
+    font-size: 1.1rem;
+}
+
+
+/* Vertical divider */
+
+.nav-divider {
+    width: 1px;
+    height: 30px;
+    border-left: 1px dashed var(--auth-border);
+    flex-shrink: 0;
+}
+
+
+/* Login and signup group */
+
+.guest-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    padding: 4px;
+
+    background: var(--auth-surface);
+    border: 1px solid var(--auth-border);
+    border-radius: 13px;
+}
+
+
+/* Login button */
+
+.guest-actions .login-link {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 38px;
+    padding: 0 14px;
+
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+
+    color: var(--auth-text);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition:
+        background var(--auth-transition),
+        color var(--auth-transition);
+}
+
+.guest-actions .login-link svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+}
+
+.guest-actions .login-link:hover {
+    background: var(--auth-surface-hover);
+}
+
+
+/* Sign up button */
+
+.guest-actions .signup-button {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 38px;
+    padding: 0 19px;
+
+    background: #344B70;
+    border: 1px solid #344B70;
+    border-radius: 9px;
+
+    color: #FFFFFF;
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background var(--auth-transition),
+        border-color var(--auth-transition),
+        transform var(--auth-transition);
+}
+
+.guest-actions .signup-button:hover {
+    background: #405B84;
+    border-color: #405B84;
+    transform: translateY(-1px);
+}
+
+
+
+/* =========================================
+   04. MODAL OVERLAY
+========================================= */
+
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding: 24px 16px;
+
+    background: var(--auth-overlay);
+
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+
+/* OPEN STATE */
+
+.auth-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+/* Modal positioning */
+
+.auth-modal {
+    margin: auto;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   05. AUTHENTICATION MODAL
+========================================= */
+
+.auth-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 480px;
+
+    margin: auto;
+
+    padding: 38px 40px 26px;
+
+    background: var(--auth-background);
+
+    border: 1px solid var(--auth-border);
+    border-radius: 20px;
+
+    box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.30),
+        0 4px 20px rgba(0, 0, 0, 0.10);
+
+    overflow: visible;
+
+    transform: translateY(16px) scale(0.985);
+
+    transition: transform 0.25s ease;
+}
+
+
+/* OPEN ANIMATION */
+
+.auth-overlay.is-open .auth-modal {
+    transform: translateY(0) scale(1);
+}
+
+
+/* =========================================
+   06. CLOSE BUTTON
+========================================= */
+
+.auth-close {
+    appearance: none;
+    -webkit-appearance: none;
+
+    position: absolute;
+    top: 16px;
+    right: 17px;
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+
+    color: var(--auth-secondary);
+
+    font-family: "Inter", sans-serif;
+    font-size: 27px;
+    font-weight: 400;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color var(--auth-transition),
+        background var(--auth-transition);
+}
+
+.auth-close:hover {
+    color: var(--auth-text);
+    background: var(--auth-surface);
+}
+
+
+/* =========================================
+   07. BRANDING
+========================================= */
+
+.auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin-bottom: 32px;
+
+    text-align: center;
+}
+
+.auth-brand-name {
+    color: var(--auth-text);
+
+    font-family: "Manrope", sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.2;
+}
+
+.auth-brand-tagline {
+    margin-top: 6px;
+
+    color: var(--auth-secondary);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 400;
+}
+
+
+/* =========================================
+   08. AUTHENTICATION HEADING
+========================================= */
+
+.auth-heading {
+    margin-bottom: 27px;
+    text-align: center;
+}
+
+.auth-heading h2 {
+    margin: 0 0 7px;
+
+    color: var(--auth-text);
+
+    font-family: "Manrope", sans-serif;
+    font-size: 1.8rem;
+    font-weight: 750;
+    letter-spacing: -0.9px;
+    line-height: 1.3;
+}
+
+.auth-heading p {
+    margin: 0;
+
+    color: var(--auth-secondary);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   09. AUTHENTICATION TABS
+========================================= */
+
+.auth-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+
+    padding: 5px;
+    margin-bottom: 26px;
+
+    background: var(--auth-surface);
+
+    border: 1px solid var(--auth-border);
+    border-radius: 12px;
+}
+
+.auth-tab {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 43px;
+    padding: 9px 12px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    color: var(--auth-secondary);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background var(--auth-transition),
+        color var(--auth-transition),
+        box-shadow var(--auth-transition);
+}
+
+.auth-tab:hover {
+    color: var(--auth-text);
+}
+
+.auth-tab.active {
+    background: var(--auth-background);
+    border-color: var(--auth-border);
+
+    color: var(--auth-text);
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+}
+
+
+/* =========================================
+   10. FORM PANELS
+========================================= */
+
+.auth-panel {
+    width: 100%;
+}
+
+.auth-panel[hidden] {
+    display: none !important;
+}
+
+.auth-panel form {
+    width: 100%;
+    margin: 0;
+}
+
+
+/* =========================================
+   11. FORM FIELDS
+========================================= */
+
+.auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+    margin-bottom: 19px;
+}
+
+.auth-field label {
+    color: var(--auth-text);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.auth-field input {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 51px;
+
+    padding: 13px 15px;
+
+    background: var(--auth-input-background);
+
+    border: 1px solid var(--auth-border);
+    border-radius: 10px;
+
+    color: var(--auth-text);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.4;
+
+    outline: none;
+
+    transition:
+        border-color var(--auth-transition),
+        background var(--auth-transition),
+        box-shadow var(--auth-transition);
+}
+
+.auth-field input::placeholder {
+    color: var(--auth-muted);
+    opacity: 0.85;
+}
+
+.auth-field input:hover {
+    border-color: var(--auth-primary);
+}
+
+.auth-field input:focus {
+    background: var(--auth-background);
+    border-color: var(--auth-primary);
+
+    box-shadow: 0 0 0 3px rgba(145, 169, 206, 0.13);
+}
+
+
+/* =========================================
+   PASSWORD VISIBILITY TOGGLE
+========================================= */
+
+.password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-input-wrapper input {
+    width: 100%;
+    padding-right: 48px;
+}
+
+.password-toggle {
+    appearance: none;
+    -webkit-appearance: none;
+
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+
+    color: var(--auth-muted);
+    cursor: pointer;
+
+    transition:
+        color var(--auth-transition),
+        background var(--auth-transition);
+}
+
+.password-toggle:hover {
+    color: var(--auth-text);
+    background: var(--auth-surface);
+}
+
+.password-toggle svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--auth-primary);
+    outline-offset: 2px;
+}
+
+
+
+/* =========================================
+   12. FORGOT PASSWORD
+========================================= */
+
+.auth-forgot-password {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: block;
+
+    margin: -5px 0 18px auto;
+    padding: 3px 0;
+
+    background: transparent;
+    border: none;
+
+    color: var(--auth-primary);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: color var(--auth-transition);
+}
+
+.auth-forgot-password:hover {
+    color: var(--auth-text);
+}
+
+
+/* =========================================
+   13. AUTHENTICATION MESSAGES
+========================================= */
+
+.auth-message {
+    margin: 0 0 13px;
+
+    color: var(--auth-secondary);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.81rem;
+    line-height: 1.5;
+}
+
+.auth-message:empty {
+    display: none;
+}
+
+.auth-message.error {
+    color: var(--auth-error);
+}
+
+.auth-message.success {
+    color: var(--auth-success);
+}
+
+
+/* =========================================
+   14. SUBMIT BUTTON
+========================================= */
+
+.auth-submit {
+    appearance: none;
+    -webkit-appearance: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 52px;
+
+    padding: 13px 18px;
+
+    background: var(--auth-primary);
+    border: 1px solid var(--auth-primary);
+    border-radius: 10px;
+
+    color: #FAFBFE;
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background var(--auth-transition),
+        border-color var(--auth-transition),
+        transform var(--auth-transition),
+        box-shadow var(--auth-transition);
+}
+
+.auth-submit:hover {
+    background: var(--auth-primary-hover);
+    border-color: var(--auth-primary-hover);
+
+    transform: translateY(-1px);
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+}
+
+.auth-submit:active {
+    transform: translateY(0);
+}
+
+.auth-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+
+/* =========================================
+   15. FOOTER
+========================================= */
+
+.auth-footer {
+    margin: 24px 0 0;
+    padding-top: 17px;
+
+    border-top: 1px solid var(--auth-border);
+
+    color: var(--auth-muted);
+
+    font-family: "Inter", sans-serif;
+    font-size: 0.73rem;
+    line-height: 1.6;
+
+    text-align: center;
+}
+
+
+/* =========================================
+   16. SCROLLBAR
+========================================= */
+
+.auth-overlay {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(145, 169, 206, 0.45) transparent;
+}
+
+.auth-overlay::-webkit-scrollbar {
+    width: 7px;
+}
+
+.auth-overlay::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.auth-overlay::-webkit-scrollbar-thumb {
+    background: rgba(145, 169, 206, 0.4);
+    border-radius: 20px;
+}
+
+.auth-overlay::-webkit-scrollbar-thumb:hover {
+    background: rgba(145, 169, 206, 0.65);
+}
+
+
+/* =========================================
+   17. ACCESSIBILITY
+========================================= */
+
+.auth-modal button:focus-visible,
+.auth-modal input:focus-visible {
+    outline: 2px solid var(--auth-primary);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   18. RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 600px) {
+
+    .auth-overlay {
+        padding: 16px 12px;
+    }
+
+    .auth-modal {
+        max-width: 460px;
+        padding: 34px 25px 24px;
+        border-radius: 17px;
+    }
+
+    .auth-brand {
+        margin-bottom: 27px;
+    }
+
+    .auth-brand-name {
+        font-size: 1.8rem;
+    }
+
+    .auth-heading h2 {
+        font-size: 1.55rem;
+    }
+
+    .auth-heading {
+        margin-bottom: 23px;
+    }
+
+    .auth-tabs {
+        margin-bottom: 23px;
+    }
+
+    .auth-field {
+        margin-bottom: 17px;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .auth-modal {
+        padding: 32px 19px 22px;
+    }
+
+    .auth-heading h2 {
+        font-size: 1.4rem;
+    }
+
+    .guest-actions {
+        gap: 5px;
+    }
+
+    .guest-actions .login-link {
+        padding: 0 10px;
+    }
+
+    .guest-actions .signup-button {
+        padding: 0 13px;
+    }
+
+}
+
+
+/* =========================================
+   19. NAVBAR RESPONSIVE CONTROLS
+========================================= */
+
+@media (max-width: 600px) {
+
+    .nav-actions {
+        gap: 8px;
+    }
+
+    .nav-actions .urgent-button {
+        gap: 6px;
+        padding: 0 10px;
+        font-size: 0.78rem;
+    }
+
+    .nav-divider {
+        height: 25px;
+    }
+
+    .guest-actions .login-link {
+        padding: 0 9px;
+    }
+
+    .guest-actions .signup-button {
+        padding: 0 12px;
+    }
+
+}
+
+
+/* =========================================
+   20. COMPACT SIGN-UP MODAL
+========================================= */
+
+/* Registration modal dimensions */
+
+.auth-modal:has(#auth-register-panel:not([hidden])) {
+    padding-top: 20px;
+    padding-bottom: 14px;
+}
+
+/* Branding */
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-brand {
+    margin-bottom: 12px;
+}
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-brand-name {
+    font-size: 1.8rem;
+}
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-brand-tagline {
+    margin-top: 3px;
+}
+
+/* Heading */
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-heading {
+    margin-bottom: 14px;
+}
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-heading h2 {
+    font-size: 1.55rem;
+    margin-bottom: 5px;
+}
+
+/* Tabs */
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-tabs {
+    margin-bottom: 14px;
+}
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-tab {
+    min-height: 36px;
+    padding: 6px 10px;
+}
+
+/* Form fields */
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-field {
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-field label {
+    font-size: 0.82rem;
+}
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-field input {
+    min-height: 42px;
+    padding: 9px 13px;
+    font-size: 0.86rem;
+}
+
+/* Submit button */
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-submit {
+    min-height: 44px;
+    padding: 9px 16px;
+}
+
+/* Footer */
+
+.auth-modal:has(#auth-register-panel:not([hidden])) .auth-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+}
+
+
+/* =========================================
+   SHORT VIEWPORT ADJUSTMENT
+========================================= */
+
+@media (max-height: 850px) {
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) {
+        padding-top: 16px;
+        padding-bottom: 12px;
+    }
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) .auth-brand {
+        margin-bottom: 9px;
+    }
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) .auth-heading {
+        margin-bottom: 11px;
+    }
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) .auth-tabs {
+        margin-bottom: 11px;
+    }
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) .auth-field {
+        margin-bottom: 8px;
+    }
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) .auth-footer {
+        margin-top: 9px;
+        padding-top: 8px;
+    }
+
+}
+
+
+/* =========================================
+   MOBILE SIGN-UP MODAL
+========================================= */
+
+@media (max-width: 600px) {
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) {
+        padding: 19px 22px 14px;
+    }
+
+    .auth-modal:has(#auth-register-panel:not([hidden])) .auth-field {
+        margin-bottom: 9px;
+    }
+
+}

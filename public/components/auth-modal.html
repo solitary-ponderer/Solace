@@ -1,0 +1,324 @@
+
+<!-- =========================================
+     SOLACE AUTHENTICATION MODAL
+     Shared login and registration interface.
+========================================= -->
+
+<div class="auth-overlay" id="auth-modal" aria-hidden="true">
+
+    <section
+        class="auth-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+    >
+
+        <!-- CLOSE BUTTON -->
+        <button
+            class="auth-close"
+            id="auth-close"
+            type="button"
+            aria-label="Close authentication window"
+        >
+            &times;
+        </button>
+
+
+        <!-- BRANDING -->
+        <div class="auth-brand">
+            <span class="auth-brand-name">SOLACE</span>
+            <span class="auth-brand-tagline">A little less alone.</span>
+        </div>
+
+
+        <!-- AUTHENTICATION HEADING -->
+        <div class="auth-heading">
+            <h2 id="auth-modal-title">Welcome back</h2>
+            <p id="auth-modal-description">
+                Pick up where you left off.
+            </p>
+        </div>
+
+
+        <!-- AUTHENTICATION TABS -->
+        <div class="auth-tabs" role="tablist" aria-label="Authentication options">
+
+            <button
+                class="auth-tab active"
+                id="auth-login-tab"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="auth-login-panel"
+                data-auth-mode="login"
+            >
+                Log in
+            </button>
+
+            <button
+                class="auth-tab"
+                id="auth-register-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="auth-register-panel"
+                data-auth-mode="register"
+            >
+                Sign up
+            </button>
+
+        </div>
+
+
+        <!-- =====================================
+             LOGIN FORM
+        ====================================== -->
+
+        <div
+            class="auth-panel"
+            id="auth-login-panel"
+            role="tabpanel"
+            aria-labelledby="auth-login-tab"
+        >
+
+            <form id="auth-login-form" novalidate>
+
+                <div class="auth-field">
+                    <label for="auth-login-email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="auth-login-email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+
+                <div class="auth-field">
+                    <label for="auth-login-password">Password</label>
+
+                    <div class="password-input-wrapper">
+
+                        <input
+                            type="password"
+                            id="auth-login-password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="auth-login-password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path
+                                    d="M2 12S5.5 5 12 5S22 12 22 12S18.5 19 12 19S2 12 2 12Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="3"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                            </svg>
+                        </button>
+
+                    </div>
+                </div>
+
+
+                <button
+                    class="auth-forgot-password"
+                    id="auth-forgot-password"
+                    type="button"
+                >
+                    Forgot password?
+                </button>
+
+
+                <p
+                    class="auth-message"
+                    id="auth-login-message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+
+                <button class="auth-submit" type="submit">
+                    Log in
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- =====================================
+             REGISTRATION FORM
+        ====================================== -->
+
+        <div
+            class="auth-panel"
+            id="auth-register-panel"
+            role="tabpanel"
+            aria-labelledby="auth-register-tab"
+            hidden
+        >
+
+            <form id="auth-register-form" novalidate>
+
+                <div class="auth-field">
+                    <label for="auth-register-name">Full name</label>
+
+                    <input
+                        type="text"
+                        id="auth-register-name"
+                        name="display_name"
+                        placeholder="Your preferred name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+
+                <div class="auth-field">
+                    <label for="auth-register-email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="auth-register-email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+
+                <div class="auth-field">
+                    <label for="auth-register-password">Password</label>
+
+                    <div class="password-input-wrapper">
+
+                        <input
+                            type="password"
+                            id="auth-register-password"
+                            name="password"
+                            placeholder="At least 6 characters"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="auth-register-password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path
+                                    d="M2 12S5.5 5 12 5S22 12 22 12S18.5 19 12 19S2 12 2 12Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="3"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                            </svg>
+                        </button>
+
+                    </div>
+                </div>
+
+
+                <div class="auth-field">
+                    <label for="auth-register-confirm-password">
+                        Confirm password
+                    </label>
+
+                    <div class="password-input-wrapper">
+
+                        <input
+                            type="password"
+                            id="auth-register-confirm-password"
+                            name="confirm_password"
+                            placeholder="Enter your password again"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-target="auth-register-confirm-password"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path
+                                    d="M2 12S5.5 5 12 5S22 12 22 12S18.5 19 12 19S2 12 2 12Z"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                                <circle
+                                    cx="12"
+                                    cy="12"
+                                    r="3"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                />
+                            </svg>
+                        </button>
+
+                    </div>
+                </div>
+
+
+                <p
+                    class="auth-message"
+                    id="auth-register-message"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+
+                <button class="auth-submit" type="submit">
+                    Create account
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- FOOTER -->
+        <p class="auth-footer">
+            By continuing, you agree to use SOLACE responsibly.
+        </p>
+
+    </section>
+
+</div>
