@@ -5,7 +5,7 @@
  *
  * Responsibilities:
  * 1. Load the urgent support HTML component.
- * 2. Open the modal from the navbar button.
+ * 2. Open the modal from dashboard and chat buttons.
  * 3. Close the modal using the close button.
  * 4. Close on backdrop click or Escape.
  * 5. Manage accessibility and background scrolling.
@@ -22,24 +22,46 @@ const URGENT_SUPPORT_COMPONENT_PATH =
     "/components/urgent-support.html";
 
 let urgentSupportModal = null;
+
 let previousBodyOverflow = "";
+
+let lastUrgentSupportTrigger = null;
+
+let urgentSupportInitialised = false;
 
 
 // =========================================
 // 02. INITIALISE URGENT SUPPORT
 // =========================================
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
+
+    initialiseUrgentSupport();
+
+});
+
+
+async function initialiseUrgentSupport() {
+
+    if (urgentSupportInitialised) {
+        return;
+    }
 
     try {
 
         await loadUrgentSupportComponent();
 
         initialiseUrgentSupportTriggers();
+
         initialiseUrgentSupportDismissal();
+
         initialiseUrgentSupportKeyboardHandling();
 
-        console.log("SOLACE urgent support component loaded.");
+        urgentSupportInitialised = true;
+
+        console.log(
+            "SOLACE urgent support component loaded."
+        );
 
     } catch (error) {
 
@@ -50,7 +72,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     }
 
-});
+}
 
 
 // =========================================
@@ -99,20 +121,41 @@ async function loadUrgentSupportComponent() {
 
     }
 
+    urgentSupportModal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
 }
 
 
 // =========================================
-// 04. INITIALISE OPEN BUTTONS
+// 04. GET ALL MODAL TRIGGERS
+// =========================================
+
+function getUrgentSupportTriggers() {
+
+    return document.querySelectorAll(
+        [
+            ".urgent-button",
+            ".urgent-help-button",
+            "#urgent-help-button",
+            ".support-resources-link"
+        ].join(",")
+    );
+
+}
+
+
+// =========================================
+// 05. INITIALISE OPEN BUTTONS
 // =========================================
 
 function initialiseUrgentSupportTriggers() {
 
-    const triggers = document.querySelectorAll(
-        ".urgent-button, #urgent-help-button"
-    );
+    const triggers = getUrgentSupportTriggers();
 
-    triggers.forEach((button) => {
+    triggers.forEach(button => {
 
         button.setAttribute(
             "aria-controls",
@@ -124,7 +167,10 @@ function initialiseUrgentSupportTriggers() {
             "false"
         );
 
-        button.addEventListener("click", openUrgentSupport);
+        button.addEventListener(
+            "click",
+            handleUrgentSupportTrigger
+        );
 
     });
 
@@ -132,12 +178,29 @@ function initialiseUrgentSupportTriggers() {
 
 
 // =========================================
-// 05. OPEN MODAL
+// 06. HANDLE TRIGGER CLICK
+// =========================================
+
+function handleUrgentSupportTrigger(event) {
+
+    event.preventDefault();
+
+    lastUrgentSupportTrigger = event.currentTarget;
+
+    openUrgentSupport();
+
+}
+
+
+// =========================================
+// 07. OPEN MODAL
 // =========================================
 
 function openUrgentSupport() {
 
-    if (!urgentSupportModal) return;
+    if (!urgentSupportModal) {
+        return;
+    }
 
     previousBodyOverflow = document.body.style.overflow;
 
@@ -150,16 +213,16 @@ function openUrgentSupport() {
 
     document.body.style.overflow = "hidden";
 
-    document.querySelectorAll(
-        ".urgent-button, #urgent-help-button"
-    ).forEach((button) => {
+
+    getUrgentSupportTriggers().forEach(button => {
 
         button.setAttribute(
             "aria-expanded",
-            "true"
+            String(button === lastUrgentSupportTrigger)
         );
 
     });
+
 
     const closeButton = document.getElementById(
         "urgent-support-close"
@@ -167,7 +230,7 @@ function openUrgentSupport() {
 
     if (closeButton) {
 
-        setTimeout(() => closeButton.focus(), 100);
+        closeButton.focus();
 
     }
 
@@ -175,12 +238,14 @@ function openUrgentSupport() {
 
 
 // =========================================
-// 06. CLOSE MODAL
+// 08. CLOSE MODAL
 // =========================================
 
 function closeUrgentSupport() {
 
-    if (!urgentSupportModal) return;
+    if (!urgentSupportModal) {
+        return;
+    }
 
     urgentSupportModal.classList.remove("is-open");
 
@@ -191,9 +256,8 @@ function closeUrgentSupport() {
 
     document.body.style.overflow = previousBodyOverflow;
 
-    document.querySelectorAll(
-        ".urgent-button, #urgent-help-button"
-    ).forEach((button) => {
+
+    getUrgentSupportTriggers().forEach(button => {
 
         button.setAttribute(
             "aria-expanded",
@@ -202,33 +266,24 @@ function closeUrgentSupport() {
 
     });
 
+
     // Return focus to the button that opened the modal.
-    if (lastUrgentSupportTrigger) {
+    if (
+        lastUrgentSupportTrigger &&
+        document.contains(lastUrgentSupportTrigger)
+    ) {
 
         lastUrgentSupportTrigger.focus();
 
     }
 
-}
-
-
-// =========================================
-// 07. TRACK OPENING BUTTON
-// =========================================
-
-let lastUrgentSupportTrigger = null;
-
-function handleUrgentSupportTrigger(event) {
-
-    lastUrgentSupportTrigger = event.currentTarget;
-
-    openUrgentSupport();
+    lastUrgentSupportTrigger = null;
 
 }
 
 
 // =========================================
-// 08. INITIALISE MODAL DISMISSAL
+// 09. INITIALISE MODAL DISMISSAL
 // =========================================
 
 function initialiseUrgentSupportDismissal() {
@@ -246,8 +301,9 @@ function initialiseUrgentSupportDismissal() {
 
     }
 
+
     // Close when the user clicks the backdrop.
-    urgentSupportModal.addEventListener("click", (event) => {
+    urgentSupportModal.addEventListener("click", event => {
 
         if (event.target === urgentSupportModal) {
 
@@ -261,61 +317,31 @@ function initialiseUrgentSupportDismissal() {
 
 
 // =========================================
-// 09. KEYBOARD HANDLING
+// 10. KEYBOARD HANDLING
 // =========================================
 
 function initialiseUrgentSupportKeyboardHandling() {
 
-    document.addEventListener("keydown", (event) => {
+    document.addEventListener("keydown", event => {
 
-        if (!urgentSupportModal) return;
+        if (!urgentSupportModal) {
+            return;
+        }
 
-        const isOpen = urgentSupportModal.classList.contains(
-            "is-open"
-        );
+        const isOpen =
+            urgentSupportModal.classList.contains("is-open");
 
-        if (!isOpen) return;
+        if (!isOpen) {
+            return;
+        }
 
         if (event.key === "Escape") {
+
+            event.preventDefault();
 
             closeUrgentSupport();
 
         }
-
-    });
-
-}
-
-
-// =========================================
-// 10. BIND BUTTONS
-// =========================================
-
-// Replace the initial click handler with one that
-// remembers which button opened the modal.
-
-function initialiseUrgentSupportTriggers() {
-
-    const triggers = document.querySelectorAll(
-        ".urgent-button, #urgent-help-button"
-    );
-
-    triggers.forEach((button) => {
-
-        button.setAttribute(
-            "aria-controls",
-            "urgent-support-modal"
-        );
-
-        button.setAttribute(
-            "aria-expanded",
-            "false"
-        );
-
-        button.addEventListener(
-            "click",
-            handleUrgentSupportTrigger
-        );
 
     });
 

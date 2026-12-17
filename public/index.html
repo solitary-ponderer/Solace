@@ -69,7 +69,8 @@
          FAVICON
     ========================================== -->
 
-    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <!-- Use an image that already exists in the project -->
+    <link rel="icon" type="image/png" href="/assets/mascots/milo.png">
 
 
     <!-- =========================================
@@ -119,7 +120,7 @@
     <!-- NAVBAR -->
     <header class="navbar">
 
-        <a href="/" class="brand">
+        <a href="/pages/chat.html" class="brand">
 
             <div class="brand-icon">
                 <svg viewBox="0 0 24 24" fill="none">
@@ -242,7 +243,7 @@
                     >
 
                         <a
-                            href="#"
+                            href="/pages/profile.html"
                             class="profile-menu-item"
                             id="profile-link"
                         >
@@ -594,46 +595,11 @@
     <!-- Urgent support functionality -->
     <script src="/scripts/urgent-support.js"></script>
 
+    <!-- Dashboard chat navigation -->
+    <script src="/scripts/dashboard-chat.js"></script>
+
     <!-- Mascot switching -->
     <script src="/scripts/mascot.js"></script>
-
-
-    <!-- =========================================
-         MASCOT SWITCHING
-         Switches between Milo and Mimi.
-    ========================================== -->
-
-    <script>
-        (() => {
-            const mascotImage = document.getElementById("dashboard-mascot");
-            const switchButton = document.getElementById("switch-mascot");
-
-            if (!mascotImage || !switchButton) return;
-
-            const mascots = [
-                {
-                    src: "/assets/mascots/milo.png",
-                    alt: "Milo, your SOLACE companion"
-                },
-                {
-                    src: "/assets/mascots/mimi.png",
-                    alt: "Mimi, your SOLACE companion"
-                }
-            ];
-
-            let currentMascot = 0;
-
-            switchButton.addEventListener("click", () => {
-
-                currentMascot = (currentMascot + 1) % mascots.length;
-
-                mascotImage.src = mascots[currentMascot].src;
-                mascotImage.alt = mascots[currentMascot].alt;
-
-            });
-
-        })();
-    </script>
 
 </body>
 

@@ -1,8 +1,13 @@
+
 {
   "name": "solace",
   "version": "1.0.0",
   "description": "A safe space to connect, share, and feel less alone.",
   "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
@@ -14,7 +19,6 @@
   "keywords": [],
   "author": "Arkonil Sarkar",
   "license": "MIT",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/solitary-ponderer/Solace/issues"
   },

@@ -1,3 +1,4 @@
+
 /*
  * =========================================
  * SOLACE - USER PROFILE
@@ -9,6 +10,8 @@
  * 3. Provide access to the current profile.
  * 4. Update supported profile information.
  * 5. Validate profile changes before saving.
+ * 6. Initialise the dedicated profile page.
+ * 7. Display and edit the user's preferences.
  *
  */
 
@@ -19,7 +22,6 @@
 
 let userProfile = null;
 
-// Approved avatar identifiers.
 const ALLOWED_AVATARS = new Set([
     "avatar_01",
     "avatar_02",
@@ -33,7 +35,6 @@ const ALLOWED_AVATARS = new Set([
     "avatar_10"
 ]);
 
-// Supported conversational styles.
 const ALLOWED_CONVERSATIONAL_STYLES = new Set([
     "Calm",
     "Gentle",
@@ -44,6 +45,36 @@ const ALLOWED_CONVERSATIONAL_STYLES = new Set([
     "Energetic",
     "Encouraging",
     "Humorous"
+]);
+
+const ALLOWED_INTERESTS = new Set([
+    "Music",
+    "Gaming",
+    "Movies",
+    "Books",
+    "Technology",
+    "Art",
+    "Sports",
+    "Anime",
+    "Photography"
+]);
+
+const ALLOWED_SUPPORT_PREFERENCES = new Set([
+    "Just listen",
+    "Encouragement",
+    "Practical advice",
+    "Help understanding my feelings",
+    "Distraction and activities",
+    "Thoughtful questions"
+]);
+
+const ALLOWED_AVOID_PREFERENCES = new Set([
+    "Unsolicited advice",
+    "Excessive positivity",
+    "Too many questions",
+    "Motivational clichés",
+    "Making assumptions",
+    "Inappropriate humour"
 ]);
 
 
@@ -57,7 +88,6 @@ async function loadUserProfile() {
 
         const client = await initializeSupabase();
 
-        // Get the currently authenticated user.
         const {
             data: { user },
             error: authError
@@ -68,16 +98,14 @@ async function loadUserProfile() {
         }
 
         if (!user) {
-
             userProfile = null;
-
             return null;
-
         }
 
-
-        // Fetch the user's profile.
-        const { data, error } = await client
+        const {
+            data,
+            error
+        } = await client
             .from("profiles")
             .select("*")
             .eq("id", user.id)
@@ -89,10 +117,7 @@ async function loadUserProfile() {
 
         userProfile = data;
 
-        console.log("SOLACE profile loaded:", userProfile);
-
         return userProfile;
-
 
     } catch (error) {
 
@@ -112,9 +137,7 @@ async function loadUserProfile() {
 // =========================================
 
 function getUserProfile() {
-
     return userProfile;
-
 }
 
 
@@ -135,9 +158,7 @@ function validateProfileUpdates(updates) {
     const allowedFields = {};
 
 
-    // -----------------------------------------
     // DISPLAY NAME
-    // -----------------------------------------
 
     if (updates.display_name !== undefined) {
 
@@ -152,9 +173,7 @@ function validateProfileUpdates(updates) {
         }
 
         if (displayName.length > 40) {
-            throw new Error(
-                "Display name cannot exceed 40 characters."
-            );
+            throw new Error("Display name cannot exceed 40 characters.");
         }
 
         allowedFields.display_name = displayName;
@@ -162,9 +181,7 @@ function validateProfileUpdates(updates) {
     }
 
 
-    // -----------------------------------------
     // AVATAR
-    // -----------------------------------------
 
     if (updates.avatar !== undefined) {
 
@@ -172,9 +189,7 @@ function validateProfileUpdates(updates) {
             typeof updates.avatar !== "string" ||
             !ALLOWED_AVATARS.has(updates.avatar)
         ) {
-            throw new Error(
-                "Please choose an approved SOLACE avatar."
-            );
+            throw new Error("Please choose an approved SOLACE avatar.");
         }
 
         allowedFields.avatar = updates.avatar;
@@ -182,35 +197,24 @@ function validateProfileUpdates(updates) {
     }
 
 
-    // -----------------------------------------
     // DATE OF BIRTH
-    // -----------------------------------------
 
     if (updates.date_of_birth !== undefined) {
 
-        if (typeof updates.date_of_birth !== "string") {
-            throw new Error("Invalid date of birth.");
-        }
-
-        const dateOfBirth = updates.date_of_birth;
-
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
-            throw new Error("Please enter a valid date of birth.");
-        }
-
-        const [year, month, day] = dateOfBirth.split("-").map(Number);
-
-        const birthDate = new Date(year, month - 1, day);
-
         if (
-            birthDate.getFullYear() !== year ||
-            birthDate.getMonth() !== month - 1 ||
-            birthDate.getDate() !== day
+            typeof updates.date_of_birth !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(updates.date_of_birth)
         ) {
             throw new Error("Please enter a valid date of birth.");
         }
 
-        const age = calculateProfileAge(dateOfBirth);
+        const age = calculateProfileAge(
+            updates.date_of_birth
+        );
+
+        if (age === null) {
+            throw new Error("Please enter a valid date of birth.");
+        }
 
         if (age < 13) {
             throw new Error(
@@ -218,14 +222,12 @@ function validateProfileUpdates(updates) {
             );
         }
 
-        allowedFields.date_of_birth = dateOfBirth;
+        allowedFields.date_of_birth = updates.date_of_birth;
 
     }
 
 
-    // -----------------------------------------
     // CONVERSATIONAL STYLE
-    // -----------------------------------------
 
     if (updates.conversational_style !== undefined) {
 
@@ -233,19 +235,20 @@ function validateProfileUpdates(updates) {
             throw new Error("Invalid conversational style selection.");
         }
 
-        const styles = [...new Set(updates.conversational_style)];
+        const styles = [
+            ...new Set(updates.conversational_style)
+        ];
 
         if (
+            styles.length === 0 ||
             styles.some(style =>
                 typeof style !== "string" ||
                 !ALLOWED_CONVERSATIONAL_STYLES.has(style)
             )
         ) {
-            throw new Error("One or more conversational styles are invalid.");
-        }
-
-        if (styles.length === 0) {
-            throw new Error("Please select at least one conversational style.");
+            throw new Error(
+                "Please select at least one valid conversational style."
+            );
         }
 
         allowedFields.conversational_style = styles;
@@ -253,9 +256,7 @@ function validateProfileUpdates(updates) {
     }
 
 
-    // -----------------------------------------
     // INTERESTS
-    // -----------------------------------------
 
     if (updates.interests !== undefined) {
 
@@ -265,22 +266,20 @@ function validateProfileUpdates(updates) {
             updates.interests.some(
                 interest =>
                     typeof interest !== "string" ||
-                    !interest.trim()
+                    !ALLOWED_INTERESTS.has(interest)
             )
         ) {
             throw new Error("Please select valid interests.");
         }
 
         allowedFields.interests = [
-            ...new Set(updates.interests.map(value => value.trim()))
+            ...new Set(updates.interests)
         ];
 
     }
 
 
-    // -----------------------------------------
     // SUPPORT PREFERENCES
-    // -----------------------------------------
 
     if (updates.support_preferences !== undefined) {
 
@@ -290,24 +289,20 @@ function validateProfileUpdates(updates) {
             updates.support_preferences.some(
                 preference =>
                     typeof preference !== "string" ||
-                    !preference.trim()
+                    !ALLOWED_SUPPORT_PREFERENCES.has(preference)
             )
         ) {
             throw new Error("Please select valid support preferences.");
         }
 
         allowedFields.support_preferences = [
-            ...new Set(
-                updates.support_preferences.map(value => value.trim())
-            )
+            ...new Set(updates.support_preferences)
         ];
 
     }
 
 
-    // -----------------------------------------
     // AVOID PREFERENCES
-    // -----------------------------------------
 
     if (updates.avoid_preferences !== undefined) {
 
@@ -317,25 +312,21 @@ function validateProfileUpdates(updates) {
             updates.avoid_preferences.some(
                 preference =>
                     typeof preference !== "string" ||
-                    !preference.trim()
+                    !ALLOWED_AVOID_PREFERENCES.has(preference)
             )
         ) {
             throw new Error("Please select valid avoid preferences.");
         }
 
         allowedFields.avoid_preferences = [
-            ...new Set(
-                updates.avoid_preferences.map(value => value.trim())
-            )
+            ...new Set(updates.avoid_preferences)
         ];
 
     }
 
 
     if (Object.keys(allowedFields).length === 0) {
-
         throw new Error("No valid profile changes provided.");
-
     }
 
     return allowedFields;
@@ -349,22 +340,42 @@ function validateProfileUpdates(updates) {
 
 function calculateProfileAge(dateOfBirth, today = new Date()) {
 
-    const [year, month, day] = dateOfBirth.split("-").map(Number);
+    if (
+        typeof dateOfBirth !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)
+    ) {
+        return null;
+    }
+
+    const [year, month, day] =
+        dateOfBirth.split("-").map(Number);
+
+    const birthDate = new Date(
+        Date.UTC(year, month - 1, day)
+    );
+
+    if (
+        birthDate.getUTCFullYear() !== year ||
+        birthDate.getUTCMonth() !== month - 1 ||
+        birthDate.getUTCDate() !== day
+    ) {
+        return null;
+    }
 
     let age = today.getFullYear() - year;
 
-    const birthdayHasPassed =
-        today.getMonth() + 1 > month ||
+    const birthdayHasNotPassed =
+        today.getMonth() + 1 < month ||
         (
             today.getMonth() + 1 === month &&
-            today.getDate() >= day
+            today.getDate() < day
         );
 
-    if (!birthdayHasPassed) {
+    if (birthdayHasNotPassed) {
         age--;
     }
 
-    return age;
+    return age < 0 ? null : age;
 
 }
 
@@ -383,14 +394,16 @@ async function updateUserProfile(updates) {
             throw new Error("No user profile is currently loaded.");
         }
 
-        // Validate and filter permitted changes.
-        const allowedFields = validateProfileUpdates(updates);
+        const allowedFields =
+            validateProfileUpdates(updates);
 
-        allowedFields.updated_at = new Date().toISOString();
+        allowedFields.updated_at =
+            new Date().toISOString();
 
-
-        // Save changes to Supabase.
-        const { data, error } = await client
+        const {
+            data,
+            error
+        } = await client
             .from("profiles")
             .update(allowedFields)
             .eq("id", userProfile.id)
@@ -401,13 +414,11 @@ async function updateUserProfile(updates) {
             throw error;
         }
 
-        // Update the shared profile variable.
         userProfile = data;
 
-        console.log("SOLACE profile updated:", userProfile);
+        console.log("SOLACE profile updated.");
 
         return userProfile;
-
 
     } catch (error) {
 
@@ -416,5 +427,369 @@ async function updateUserProfile(updates) {
         throw error;
 
     }
+
+}
+
+
+// =========================================
+// 07. PROFILE PAGE INITIALISATION
+// =========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const profileForm = document.getElementById(
+        "profile-form"
+    );
+
+    // profile.js is also loaded on the dashboard.
+    // Only initialise the editor on the profile page.
+    if (!profileForm) {
+        return;
+    }
+
+    initialiseProfilePage();
+
+});
+
+
+async function initialiseProfilePage() {
+
+    try {
+
+        const client = await initializeSupabase();
+
+        const {
+            data: { session },
+            error
+        } = await client.auth.getSession();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!session) {
+            window.location.replace("/");
+            return;
+        }
+
+        setProfilePageLoading(true);
+
+        const profile = await loadUserProfile();
+
+        if (!profile) {
+            throw new Error("Unable to load your profile.");
+        }
+
+        populateProfileForm(profile);
+
+        initialiseProfileSelectionControls();
+
+        document
+            .getElementById("profile-form")
+            .addEventListener(
+                "submit",
+                handleProfileFormSubmit
+            );
+
+        setProfilePageLoading(false);
+
+        setProfileStatus(
+            "Your profile is up to date.",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error(
+            "PROFILE PAGE INITIALISATION ERROR:",
+            error
+        );
+
+        setProfilePageLoading(false);
+
+        setProfileStatus(
+            error.message || "Unable to load your profile.",
+            "error"
+        );
+
+    }
+
+}
+
+
+// =========================================
+// 08. POPULATE PROFILE FORM
+// =========================================
+
+function populateProfileForm(profile) {
+
+    const displayName = document.getElementById(
+        "profile-display-name"
+    );
+
+    const dateOfBirth = document.getElementById(
+        "profile-date-of-birth"
+    );
+
+    if (displayName) {
+        displayName.value = profile.display_name || "";
+    }
+
+    if (dateOfBirth) {
+        dateOfBirth.value = profile.date_of_birth || "";
+    }
+
+    renderProfileSelections(
+        "profile-conversational-style",
+        profile.conversational_style || []
+    );
+
+    renderProfileSelections(
+        "profile-interests",
+        profile.interests || []
+    );
+
+    renderProfileSelections(
+        "profile-support-preferences",
+        profile.support_preferences || []
+    );
+
+    renderProfileSelections(
+        "profile-avoid-preferences",
+        profile.avoid_preferences || []
+    );
+
+    const profileName = document.getElementById(
+        "profile-heading-name"
+    );
+
+    if (profileName) {
+        profileName.textContent =
+            profile.display_name || "Your profile";
+    }
+
+}
+
+
+// =========================================
+// 09. PROFILE SELECTION CONTROLS
+// =========================================
+
+function initialiseProfileSelectionControls() {
+
+    const groups = document.querySelectorAll(
+        "[data-profile-selection]"
+    );
+
+    groups.forEach(group => {
+
+        group.querySelectorAll("[data-value]").forEach(option => {
+
+            option.addEventListener("click", () => {
+
+                option.classList.toggle("selected");
+
+                option.setAttribute(
+                    "aria-pressed",
+                    String(option.classList.contains("selected"))
+                );
+
+            });
+
+        });
+
+    });
+
+}
+
+
+// =========================================
+// 10. RENDER PROFILE SELECTIONS
+// =========================================
+
+function renderProfileSelections(containerId, selectedValues) {
+
+    const container = document.getElementById(containerId);
+
+    if (!container) {
+        return;
+    }
+
+    const selected = new Set(
+        Array.isArray(selectedValues)
+            ? selectedValues
+            : []
+    );
+
+    container.querySelectorAll("[data-value]").forEach(option => {
+
+        const isSelected = selected.has(option.dataset.value);
+
+        option.classList.toggle("selected", isSelected);
+
+        option.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
+
+    });
+
+}
+
+
+// =========================================
+// 11. GET SELECTED PROFILE VALUES
+// =========================================
+
+function getProfileSelectionValues(containerId) {
+
+    const container = document.getElementById(containerId);
+
+    if (!container) {
+        return [];
+    }
+
+    return Array.from(
+        container.querySelectorAll("[data-value].selected")
+    ).map(option => option.dataset.value);
+
+}
+
+
+// =========================================
+// 12. HANDLE PROFILE FORM SUBMISSION
+// =========================================
+
+async function handleProfileFormSubmit(event) {
+
+    event.preventDefault();
+
+    const saveButton = document.getElementById(
+        "profile-save-button"
+    );
+
+    const displayName = document.getElementById(
+        "profile-display-name"
+    );
+
+    const dateOfBirth = document.getElementById(
+        "profile-date-of-birth"
+    );
+
+    const updates = {
+
+        display_name: displayName?.value || "",
+
+        date_of_birth: dateOfBirth?.value || "",
+
+        conversational_style: getProfileSelectionValues(
+            "profile-conversational-style"
+        ),
+
+        interests: getProfileSelectionValues(
+            "profile-interests"
+        ),
+
+        support_preferences: getProfileSelectionValues(
+            "profile-support-preferences"
+        ),
+
+        avoid_preferences: getProfileSelectionValues(
+            "profile-avoid-preferences"
+        )
+
+    };
+
+
+    try {
+
+        if (saveButton) {
+            saveButton.disabled = true;
+            saveButton.textContent = "Saving...";
+        }
+
+        setProfileStatus(
+            "Saving your changes...",
+            "loading"
+        );
+
+        const updatedProfile =
+            await updateUserProfile(updates);
+
+        populateProfileForm(updatedProfile);
+
+        setProfileStatus(
+            "Your profile has been updated successfully.",
+            "success"
+        );
+
+    } catch (error) {
+
+        setProfileStatus(
+            error.message || "Unable to save your changes.",
+            "error"
+        );
+
+    } finally {
+
+        if (saveButton) {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save changes";
+        }
+
+    }
+
+}
+
+
+// =========================================
+// 13. PROFILE PAGE STATUS
+// =========================================
+
+function setProfileStatus(message, type = "info") {
+
+    const statusElement = document.getElementById(
+        "profile-status"
+    );
+
+    if (!statusElement) {
+        return;
+    }
+
+    statusElement.textContent = message;
+
+    statusElement.dataset.status = type;
+
+    statusElement.hidden = false;
+
+}
+
+
+// =========================================
+// 14. PROFILE PAGE LOADING STATE
+// =========================================
+
+function setProfilePageLoading(isLoading) {
+
+    const form = document.getElementById(
+        "profile-form"
+    );
+
+    if (!form) {
+        return;
+    }
+
+    form.setAttribute(
+        "aria-busy",
+        String(isLoading)
+    );
+
+    form.querySelectorAll(
+        "input, button"
+    ).forEach(element => {
+
+        element.disabled = isLoading;
+
+    });
 
 }

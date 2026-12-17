@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SOLACE | Support Chat</title>
+
+    <meta name="author" content="SOLACE Team">
+    <meta name="developer" content="Arkonil Sarkar">
+    <meta name="description" content="A little less alone. Talk, reflect, and take things one step at a time.">
+    <meta name="theme-color" content="#101c2d">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Chat styles -->
+    <link rel="stylesheet" href="/styles/chat.css">
+
+    <!-- Urgent support modal styles -->
+    <link rel="stylesheet" href="/styles/urgent-support.css">
+</head>
+
+<body>
+
+    <div class="chat-app">
+
+        <!-- SIDEBAR -->
+
+        <aside class="chat-sidebar" id="chat-sidebar">
+
+            <a href="/" class="chat-brand">
+                <span class="brand-mark">
+                    <img src="/assets/mascots/milo.png" alt="SOLACE">
+                </span>
+                <span class="brand-name">solace</span>
+            </a>
+
+            <a href="/" class="back-dashboard">
+                <span aria-hidden="true">←</span>
+                Back to dashboard
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <button
+                class="sidebar-action"
+                id="new-chat-button"
+                type="button"
+            >
+                <span class="action-icon" aria-hidden="true">＋</span>
+                New conversation
+            </button>
+
+            <section class="conversation-section">
+
+                <p class="sidebar-label">RECENT CHATS</p>
+
+                <div class="conversation-list" id="conversation-list">
+                    <p class="empty-conversations">
+                        Your conversations will appear here.
+                    </p>
+                </div>
+
+            </section>
+
+            <div class="sidebar-bottom">
+
+                <div class="human-support-card">
+
+                    <div class="support-heart" aria-hidden="true">♡</div>
+
+                    <h3>Need human support?</h3>
+
+                    <p>
+                        Find someone to talk to when you need more support.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="support-resources-link urgent-button"
+                        aria-controls="urgent-support-modal"
+                        aria-expanded="false"
+                    >
+                        View support resources <span>↗</span>
+                    </button>
+
+                </div>
+
+                <div class="sidebar-user-area">
+
+                    <button
+                        class="chat-profile-button"
+                        id="chat-profile-button"
+                        type="button"
+                        aria-label="Open profile"
+                    >
+                        <span class="profile-avatar" id="chat-user-initial">U</span>
+
+                        <span class="profile-details">
+                            <strong id="chat-user-name">Username</strong>
+                            <small>Free Plan</small>
+                        </span>
+                    </button>
+
+                    <button
+                        class="theme-toggle"
+                        id="theme-toggle"
+                        type="button"
+                        aria-label="Toggle theme"
+                        title="Toggle theme"
+                    >
+                        <span class="theme-icon" aria-hidden="true">☼</span>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CHAT -->
+
+        <main class="chat-main">
+
+            <header class="chat-header">
+
+                <div class="chat-header-left">
+
+                    <button
+                        class="mobile-menu-button"
+                        id="mobile-menu-button"
+                        type="button"
+                        aria-label="Open sidebar"
+                    >
+                        ☰
+                    </button>
+
+                    <div class="header-chat-icon" aria-hidden="true">
+                        ◌
+                    </div>
+
+                    <div class="header-title-group">
+                        <h1>Support chat</h1>
+                        <p>AI companion for emotional support</p>
+                    </div>
+
+                </div>
+
+                <div class="chat-header-right">
+
+                    <button
+                        type="button"
+                        class="urgent-help-button urgent-button"
+                        aria-controls="urgent-support-modal"
+                        aria-expanded="false"
+                    >
+                        <span aria-hidden="true">⊕</span>
+                        Get urgent help
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- CONVERSATION CONTENT -->
+
+            <section class="chat-content" id="chat-content">
+
+                <div class="conversation-container">
+
+                    <div class="conversation-heading">
+
+                        <p class="welcome-eyebrow">
+                            YOUR CONVERSATION
+                        </p>
+
+                        <h2 id="welcome-heading">
+                            A space to talk.
+                        </h2>
+
+                        <p class="welcome-description">
+                            Take your time. Share as much or as little as you'd like.
+                        </p>
+
+                    </div>
+
+
+                    <div class="conversation-panel">
+
+                        <div class="conversation-date">
+                            <span></span>
+                            <p>Today</p>
+                            <span></span>
+                        </div>
+
+
+                        <!-- WELCOME SCREEN -->
+
+                        <div class="welcome-screen" id="welcome-screen">
+
+                            <div class="welcome-mascot">
+                                <img
+                                    src="/assets/mascots/milo.png"
+                                    alt="Milo, your SOLACE companion"
+                                    id="chat-mascot"
+                                >
+                            </div>
+
+                            <p class="welcome-description">
+                                You don't have to figure everything out right now.
+                                Start wherever you feel comfortable.
+                            </p>
+
+                            <div class="starter-prompts">
+
+                                <button
+                                    class="starter-prompt"
+                                    type="button"
+                                    data-prompt="I'd like to talk through my day."
+                                >
+                                    <span class="prompt-icon" aria-hidden="true">☁</span>
+
+                                    <span class="prompt-content">
+                                        <strong>Talk through my day</strong>
+                                        <small>Let it all out, one thought at a time.</small>
+                                    </span>
+                                </button>
+
+                                <button
+                                    class="starter-prompt"
+                                    type="button"
+                                    data-prompt="Can you guide me through a grounding exercise?"
+                                >
+                                    <span class="prompt-icon" aria-hidden="true">✧</span>
+
+                                    <span class="prompt-content">
+                                        <strong>Try a grounding exercise</strong>
+                                        <small>Take a moment to slow things down.</small>
+                                    </span>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- MESSAGE LIST -->
+
+                        <div
+                            class="message-list"
+                            id="message-list"
+                            aria-live="polite"
+                        ></div>
+
+
+                        <!-- MESSAGE COMPOSER -->
+
+                        <div class="chat-composer-area">
+
+                            <div class="chat-composer">
+
+                                <textarea
+                                    id="chat-input"
+                                    placeholder="Write a message..."
+                                    rows="1"
+                                    maxlength="4000"
+                                    aria-label="Write a message"
+                                ></textarea>
+
+                                <button
+                                    id="send-message-button"
+                                    class="send-message-button"
+                                    type="button"
+                                    aria-label="Send message"
+                                    disabled
+                                >
+                                    Send <span aria-hidden="true">↑</span>
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <footer class="chat-footer">
+
+                <p class="chat-disclaimer">
+                    <span aria-hidden="true">ⓘ</span>
+                    SOLACE offers AI support, not therapy or emergency care.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- MOBILE SIDEBAR OVERLAY -->
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+
+    <!-- URGENT SUPPORT COMPONENT -->
+
+    <div id="urgent-support-root"></div>
+
+
+    <!-- SCRIPTS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/scripts/supabase.js"></script>
+
+    <!-- Chat functionality -->
+    <script src="/scripts/chat.js" defer></script>
+
+    <!-- Urgent support functionality -->
+    <script src="/scripts/urgent-support.js" defer></script>
+
+</body>
+</html>

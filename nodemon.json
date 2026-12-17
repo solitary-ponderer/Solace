@@ -1,6 +1,9 @@
 
 {
-    "watch": ["server"],
+    "watch": [
+        "server.js",
+        "server"
+    ],
     "ext": "js,json",
     "ignore": [
         "public/assets/**",
