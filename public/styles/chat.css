@@ -1646,3 +1646,117 @@ html[data-theme="light"] .conversation-panel {
         display: none;
     }
 }
+
+.conversation-limit-notice {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 100;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 28px;
+    align-items: start;
+    gap: 12px;
+    width: min(460px, calc(100vw - 32px));
+    padding: 17px;
+    border: 1px solid rgba(229, 91, 91, 0.42);
+    border-radius: 14px;
+    background: var(--panel-bg);
+    color: var(--text);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.35);
+    animation: conversation-limit-enter 220ms ease-out both;
+}
+
+.conversation-limit-notice[hidden] { display: none; }
+
+.conversation-limit-icon {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(201, 67, 67, 0.18);
+    color: #f06f6f;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.conversation-limit-copy h2 {
+    margin: 1px 0 5px;
+    color: var(--text);
+    font: 700 13px "Manrope", sans-serif;
+}
+
+.conversation-limit-copy p {
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.conversation-limit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 13px;
+    margin-top: 12px;
+}
+
+.conversation-limit-actions button,
+.conversation-limit-actions a {
+    border: 0;
+    background: transparent;
+    color: #ef8989;
+    font: 600 11px "Inter", sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.conversation-limit-actions button:hover,
+.conversation-limit-actions a:hover,
+.conversation-limit-actions button:focus-visible,
+.conversation-limit-actions a:focus-visible {
+    color: #ffb0b0;
+    text-decoration: underline;
+    outline: none;
+}
+
+.conversation-limit-dismiss {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.conversation-limit-dismiss:hover,
+.conversation-limit-dismiss:focus-visible {
+    background: var(--surface-hover);
+    color: var(--text);
+    outline: none;
+}
+
+@keyframes conversation-limit-enter {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 560px) {
+    .conversation-limit-notice {
+        right: 12px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        grid-template-columns: 32px minmax(0, 1fr) 26px;
+        gap: 9px;
+        width: calc(100vw - 24px);
+        padding: 13px;
+    }
+
+    .conversation-limit-icon { width: 30px; height: 30px; }
+    .conversation-limit-copy p { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .conversation-limit-notice { animation: none; }
+}

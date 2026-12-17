@@ -696,6 +696,13 @@ async function loadProfileRecentConversations(session) {
             throw new Error(result.error || "Unable to load recent conversations.");
         }
 
+        const planElement = document.getElementById("profile-sidebar-plan");
+        if (planElement) {
+            planElement.textContent = typeof result.plan?.label === "string"
+                ? result.plan.label
+                : "Plan unavailable";
+        }
+
         profileConversations = Array.isArray(result.conversations)
             ? result.conversations.filter(conversation => typeof conversation.id === "string")
             : [];

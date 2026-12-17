@@ -103,7 +103,7 @@
 
                         <span class="profile-details">
                             <strong id="chat-user-name">Username</strong>
-                            <small>Free Plan</small>
+                            <small id="chat-user-plan">Loading plan…</small>
                         </span>
                     </button>
 
@@ -307,6 +307,19 @@
         </main>
 
     </div>
+
+    <section class="conversation-limit-notice" id="conversation-limit-notice" role="alert" aria-labelledby="conversation-limit-title" hidden>
+        <div class="conversation-limit-icon" aria-hidden="true">!</div>
+        <div class="conversation-limit-copy">
+            <h2 id="conversation-limit-title">Chat limit exceeded</h2>
+            <p>You've reached the maximum of 2 conversations on the Free plan. Delete an existing conversation or explore our plans to continue.</p>
+            <div class="conversation-limit-actions">
+                <button type="button" id="manage-chats-button">Manage chats</button>
+                <a href="/pages/plans.html">View plans</a>
+            </div>
+        </div>
+        <button type="button" class="conversation-limit-dismiss" id="dismiss-conversation-limit" aria-label="Dismiss notification">×</button>
+    </section>
 
 
     <!-- MOBILE SIDEBAR OVERLAY -->

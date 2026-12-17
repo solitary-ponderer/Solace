@@ -10,7 +10,9 @@ function createHarness({
     deferTitleGeneration = false,
     generatedReactions = [],
     reactionPersistenceFails = false,
-    structuredGenerationFails = false
+    structuredGenerationFails = false,
+    profilePlan = "free",
+    existingConversationCount = 0
 } = {}) {
     const state = {
         conversation: null,
@@ -25,7 +27,9 @@ function createHarness({
         generationRequests: [],
         reactionPersistenceFails,
         structuredGenerationFails,
-        replyFallbackCalls: 0
+        replyFallbackCalls: 0,
+        profilePlan,
+        conversationCount: existingConversationCount
     };
 
     class Query {
@@ -54,12 +58,20 @@ function createHarness({
                 return { data: {
                     id: "user-1",
                     date_of_birth: "1990-01-01",
-                    onboarding_completed: true
+                    onboarding_completed: true,
+                    plan: state.profilePlan
                 }, error: null };
             }
 
             if (this.table === "conversations") {
                 if (this.operation === "insert") {
+                    if (state.conversationCount >= 2) {
+                        return {
+                            data: null,
+                            error: { code: "P0001", message: "CONVERSATION_LIMIT_EXCEEDED" }
+                        };
+                    }
+                    state.conversationCount++;
                     state.titleAtCreation = this.payload.title;
                     state.conversation = {
                         id: CONVERSATION_ID,
@@ -121,6 +133,7 @@ function createHarness({
                         state.conversation.user_id === this.filters.user_id
                     ) {
                         state.conversation = null;
+                        state.conversationCount = Math.max(0, state.conversationCount - 1);
                         state.messages = [];
                         return { data: { id: this.filters.id }, error: null };
                     }
@@ -254,7 +267,7 @@ function createHarness({
     const messageReactionRoute = routes.find(route => route.method === "patch" && route.args[0] === "/messages/:messageId/reaction");
     const messageReactionHandler = messageReactionRoute.args.at(-1);
 
-    async function send(message) {
+    async function send(message, { newConversation = false, clientPlan } = {}) {
         const response = {
             statusCode: 200,
             status(code) { this.statusCode = code; return this; },
@@ -263,7 +276,8 @@ function createHarness({
         await postHandler({
             body: {
                 message,
-                ...(state.conversation ? { conversationId: CONVERSATION_ID } : {})
+                ...(!newConversation && state.conversation ? { conversationId: CONVERSATION_ID } : {}),
+                ...(clientPlan !== undefined ? { plan: clientPlan } : {})
             },
             user: { id: "user-1" }
         }, response);
@@ -303,6 +317,12 @@ function createHarness({
         return response.body.conversations;
     }
 
+    async function getConversationListResponse() {
+        const response = { json(body) { this.body = body; return this; }, status() { return this; } };
+        await listHandler({ user: { id: "user-1" } }, response);
+        return response.body;
+    }
+
     async function loadConversation(userId = "user-1") {
         const response = { statusCode: 200, json(body) { this.body = body; return this; }, status(code) { this.statusCode = code; return this; } };
         await conversationHandler({ params: { conversationId: CONVERSATION_ID }, user: { id: userId } }, response);
@@ -325,7 +345,7 @@ function createHarness({
         return { response, continued };
     }
 
-    return { state, send, rename, remove, reloadConversationList, loadConversation, setManualReaction, authenticateReactionRequest };
+    return { state, send, rename, remove, reloadConversationList, getConversationListResponse, loadConversation, setManualReaction, authenticateReactionRequest };
 }
 
 test("new conversations store the first user message as a temporary title", async () => {
@@ -575,4 +595,39 @@ test("chat and profile sidebars share title and management row rendering", async
     assert.match(sharedRows, /conversation\.title \|\| "Conversation"/);
     assert.match(sharedRows, /makeAction\("Rename"/);
     assert.match(sharedRows, /makeAction\("Delete"/);
+});
+
+test("conversation list returns the plan loaded from the authenticated profile", async () => {
+    const { getConversationListResponse } = createHarness({ profilePlan: "free" });
+    const response = await getConversationListResponse();
+
+    assert.deepEqual(response.plan, { id: "free", label: "Free Plan" });
+});
+
+test("new conversation creation uses the database limit and returns its stable error code", async () => {
+    const { state, send } = createHarness({ existingConversationCount: 1 });
+    const second = await send("Second conversation", { newConversation: true, clientPlan: "free" });
+    assert.equal(second.statusCode, 200);
+    assert.equal(state.conversationCount, 2);
+
+    const originalError = console.error;
+    console.error = () => {};
+    try {
+        const third = await send("Third conversation", { newConversation: true, clientPlan: "paid" });
+        assert.equal(third.statusCode, 409);
+        assert.equal(third.body.code, "CONVERSATION_LIMIT_EXCEEDED");
+        assert.match(third.body.error, /maximum of 2 conversations/);
+        assert.equal(state.conversationCount, 2);
+    } finally {
+        console.error = originalError;
+    }
+});
+
+test("deleting a conversation releases its slot and client plan input cannot bypass the limit", async () => {
+    const { state, send, remove } = createHarness({ existingConversationCount: 1 });
+    assert.equal((await send("Second conversation", { newConversation: true })).statusCode, 200);
+    assert.equal((await remove()).statusCode, 200);
+    assert.equal(state.conversationCount, 1);
+    assert.equal((await send("Replacement conversation", { newConversation: true })).statusCode, 200);
+    assert.equal(state.conversationCount, 2);
 });

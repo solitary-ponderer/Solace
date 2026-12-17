@@ -22,6 +22,11 @@ const MAX_MESSAGE_LENGTH = 4000;
 
 const MAX_HISTORY_ITEMS = 12;
 
+const PLAN_DEFINITIONS = Object.freeze({
+    free: Object.freeze({ label: "Free Plan", conversationLimit: 2 })
+});
+const DEFAULT_PLAN_ID = "free";
+
 const ALLOWED_REACTIONS = Object.freeze([
     "❤️", "😂", "😮", "😢", "👍", "🔥", "🤍", "🫂"
 ]);
@@ -41,6 +46,33 @@ const userRequestCounts = new Map();
 // Prevent simultaneous threshold-crossing requests from generating duplicate titles.
 const titleGenerationsInProgress = new Set();
 const latestTitleGenerationByConversation = new Map();
+
+
+function resolvePlanId(value) {
+    return typeof value === "string" && Object.hasOwn(PLAN_DEFINITIONS, value)
+        ? value
+        : DEFAULT_PLAN_ID;
+}
+
+
+function isConversationLimitDatabaseError(error) {
+    return error?.code === "P0001" &&
+        error?.message === "CONVERSATION_LIMIT_EXCEEDED";
+}
+
+
+async function loadUserPlan(userId) {
+    const { data, error } = await supabase
+        .from("profiles")
+        .select("plan")
+        .eq("id", userId)
+        .maybeSingle();
+
+    if (error) throw error;
+
+    const planId = resolvePlanId(data?.plan);
+    return { id: planId, label: PLAN_DEFINITIONS[planId].label };
+}
 
 
 // =========================================
@@ -248,7 +280,8 @@ async function loadUserPreferences(userId) {
             interests,
             support_preferences,
             avoid_preferences,
-            onboarding_completed
+            onboarding_completed,
+            plan
         `)
         .eq("id", userId)
         .single();
@@ -324,7 +357,8 @@ async function loadUserPreferences(userId) {
             conversational_style: data.conversational_style,
             interests: data.interests,
             support_preferences: data.support_preferences,
-            avoid_preferences: data.avoid_preferences
+            avoid_preferences: data.avoid_preferences,
+            plan: resolvePlanId(data.plan)
         }
     };
 
@@ -1028,22 +1062,26 @@ router.get("/conversations", authenticateUser, async (req, res) => {
 
     try {
 
-        const {
-            data,
-            error
-        } = await supabase
+        const [
+            { data, error },
+            plan
+        ] = await Promise.all([
+            supabase
             .from("conversations")
             .select("id, title, title_manually_edited, created_at, updated_at")
             .eq("user_id", req.user.id)
             .order("updated_at", { ascending: false })
-            .limit(50);
+            .limit(50),
+            loadUserPlan(req.user.id)
+        ]);
 
         if (error) {
             throw error;
         }
 
         return res.json({
-            conversations: data || []
+            conversations: data || [],
+            plan
         });
 
     } catch (error) {
@@ -1621,6 +1659,13 @@ router.post(
         } catch (error) {
 
             logConversationError("send", error);
+
+            if (isConversationLimitDatabaseError(error)) {
+                return res.status(409).json({
+                    code: "CONVERSATION_LIMIT_EXCEEDED",
+                    error: "You've reached the maximum of 2 conversations on the Free plan."
+                });
+            }
 
             if ([400, 403].includes(error.status)) {
                 return res.status(error.status).json({

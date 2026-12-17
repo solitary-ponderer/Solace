@@ -1,7 +1,7 @@
 
 # SOLACE | Project Status
 
-Last updated: 17 December 2026
+Last updated: 18 December 2026
 
 ## 1. Project Overview
 
@@ -67,6 +67,10 @@ Build a functional, personalised AI companion that adapts its communication styl
 - The AI Temperament Engine instructs SOLACE to use emojis naturally and occasionally according to conversational style, with restrained use for calm or mature preferences and strict emotional-safety precedence.
 - Mocked chat tests cover selective and repeated automatic reactions, invalid values, persistence and restoration, manual reaction changes/removal, automatic/manual separation, reaction write failures, and authentication and ownership checks.
 - Partial failures report whether the user message and assistant reply were saved; empty conversations created for a failed first-message insert are cleaned up when possible.
+- The authenticated conversation-list API reads `profiles.plan` through the server-side Supabase client and returns a normalized plan identifier and label for the account UI. Unknown or missing values safely resolve to `free`.
+- Free-plan conversation creation is enforced atomically by the installed `conversations_enforce_plan_limit` database trigger (maximum two conversations). The chat API maps its `CONVERSATION_LIMIT_EXCEEDED` database exception to HTTP 409 with the stable `CONVERSATION_LIMIT_EXCEEDED` code; it does not trust a client-supplied plan or perform a race-prone count check.
+- The chat account area and profile sidebar show the server-returned plan after loading. A bottom floating caution notice appears for the limit error only, with actions to manage conversations or open the minimal Plans placeholder. No payment processing or schema changes were added.
+- Mocked chat tests cover authenticated plan retrieval, the two-conversation limit boundary, database error mapping, deletion releasing a conversation slot, and frontend notice behavior.
 - User message and recent conversation history retrieved from Supabase are passed to Gemini.
 - Basic per-user in-memory rate limiting implemented.
 
@@ -108,6 +112,7 @@ Preferences are stored in the Supabase profiles table.
   - `avoid_preferences`: one or more approaches to avoid when the user is upset.
 - Profile values use the existing onboarding option labels, array formats, and Supabase `profiles` fields.
 - Five fixed account avatars are available as `avatar_01` through `avatar_05`, persisted in `profiles.avatar_id`. Existing profile rows default to `avatar_01`; the dashboard menu, chat sidebar, and profile settings load the signed-in user's saved choice. The profile selector shows neutral fallbacks until the five `/assets/avatars/*.png` files are added.
+- The profile sidebar displays the current plan returned by the authenticated server API.
 - Avatar updates use the existing authenticated Supabase client and profile ID ownership filter, retain RLS enforcement, and validate against the five supported IDs.
 - Mocked avatar checks cover profile loading, selection and save, selection restoration after reload, unsupported IDs, and profile ownership mismatch.
 - Profile validation runs before saving. Save feedback reports success only after the updated row and a fresh profile read match the submitted values; Cancel restores the currently loaded values.

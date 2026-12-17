@@ -27,6 +27,7 @@ const CHAT_CONVERSATIONS_URL = "/api/chat/conversations";
 const MAX_MESSAGE_LENGTH = 4000;
 const CHAT_REACTIONS = Object.freeze(["❤️", "😂", "😮", "😢", "👍", "🔥", "🤍", "🫂"]);
 const CHAT_REACTION_SET = new Set(CHAT_REACTIONS);
+const CONVERSATION_LIMIT_ERROR_CODE = "CONVERSATION_LIMIT_EXCEEDED";
 
 let chatSupabase = null;
 let chatSession = null;
@@ -292,6 +293,13 @@ async function requestChatApi(url, options = {}) {
 async function loadConversationList({ restoreActiveConversation = false } = {}) {
 
     const result = await requestChatApi(CHAT_CONVERSATIONS_URL);
+
+    const planElement = document.getElementById("chat-user-plan");
+    if (planElement) {
+        planElement.textContent = typeof result.plan?.label === "string"
+            ? result.plan.label
+            : "Plan unavailable";
+    }
 
     chatConversations = Array.isArray(result.conversations)
         ? result.conversations
@@ -578,6 +586,8 @@ function initialiseChatControls() {
     const supportButton = document.getElementById(
         "support-chat-link"
     );
+
+    initialiseConversationLimitNotice();
 
 
     // Composer input
@@ -918,9 +928,11 @@ async function sendChatMessage(prompt = null) {
 
         }
 
-        showChatError(
-            error.message || "Something went wrong. Please try again."
-        );
+        if (!showConversationLimitNoticeForError(error)) {
+            showChatError(
+                error.message || "Something went wrong. Please try again."
+            );
+        }
 
     } finally {
 
@@ -934,6 +946,39 @@ async function sendChatMessage(prompt = null) {
 
     }
 
+}
+
+
+function showConversationLimitNoticeForError(error) {
+    if (error?.chatResponse?.code !== CONVERSATION_LIMIT_ERROR_CODE) return false;
+    const notice = document.getElementById("conversation-limit-notice");
+    if (!notice) return false;
+    notice.hidden = false;
+    return true;
+}
+
+
+function initialiseConversationLimitNotice() {
+    document.getElementById("dismiss-conversation-limit")?.addEventListener("click", () => {
+        const notice = document.getElementById("conversation-limit-notice");
+        if (notice) notice.hidden = true;
+    });
+
+    document.getElementById("manage-chats-button")?.addEventListener("click", () => {
+        const sidebar = document.getElementById("chat-sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+        const menuButton = document.getElementById("mobile-menu-button");
+        const conversationList = document.getElementById("conversation-list");
+
+        if (window.innerWidth <= 850) {
+            sidebar?.classList.add("open");
+            overlay?.classList.add("active");
+            menuButton?.setAttribute("aria-expanded", "true");
+        }
+
+        conversationList?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        conversationList?.focus({ preventScroll: true });
+    });
 }
 
 
