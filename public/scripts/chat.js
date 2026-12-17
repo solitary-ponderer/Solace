@@ -844,6 +844,7 @@ async function sendChatMessage(prompt = null) {
             method: "POST",
             body: JSON.stringify({
                 message,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
                 ...(activeConversationId
                     ? { conversationId: activeConversationId }
                     : {})

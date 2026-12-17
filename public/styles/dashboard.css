@@ -430,6 +430,10 @@ body {
     transition: var(--theme-transition);
 }
 
+.mood-card[hidden] {
+    display: none;
+}
+
 .mood-card h2 {
     margin-bottom: 4px;
 
@@ -492,6 +496,23 @@ body {
     transform: translateY(-2px);
 }
 
+.mood-option:focus-visible,
+.skip-button:focus-visible {
+    outline: 2px solid var(--dashboard-accent);
+    outline-offset: 3px;
+}
+
+.mood-option.is-selected {
+    border-color: var(--dashboard-accent);
+    background: var(--dashboard-surface);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--dashboard-accent) 22%, transparent);
+}
+
+.mood-option:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
 .mood-icon {
     font-size: 1.05rem;
 }
@@ -505,6 +526,14 @@ body {
 
     font-size: 0.73rem;
     font-weight: 500;
+}
+
+.mood-feedback {
+    min-height: 1.25em;
+    margin: 12px 0 0;
+    color: var(--dashboard-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.5;
 }
 
 

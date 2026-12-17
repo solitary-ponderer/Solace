@@ -388,44 +388,44 @@
                  MOOD CARD
             ================================== -->
 
-            <div class="mood-card">
+            <div class="mood-card" id="daily-mood-card" aria-labelledby="mood-question" hidden>
 
-                <h2>How are you feeling right now?</h2>
+                <h2 id="mood-question">How are you feeling right now?</h2>
 
-                <p>
-                    Choose a mood that feels close, or tell me in your own words.
-                </p>
+                <p id="mood-description">Choose the mood that feels closest to you right now.</p>
 
-                <div class="mood-options">
+                <div class="mood-options" role="group" aria-labelledby="mood-question">
 
-                    <button class="mood-option" type="button">
+                    <button class="mood-option" type="button" data-mood="Really low" aria-pressed="false">
                         <span class="mood-icon">☹</span>
                         <span>Really low</span>
                     </button>
 
-                    <button class="mood-option" type="button">
+                    <button class="mood-option" type="button" data-mood="A bit down" aria-pressed="false">
                         <span class="mood-icon">☹</span>
                         <span>A bit down</span>
                     </button>
 
-                    <button class="mood-option" type="button">
+                    <button class="mood-option" type="button" data-mood="Okay" aria-pressed="false">
                         <span class="mood-icon">☻</span>
                         <span>Okay</span>
                     </button>
 
-                    <button class="mood-option" type="button">
+                    <button class="mood-option" type="button" data-mood="Pretty good" aria-pressed="false">
                         <span class="mood-icon">☺</span>
                         <span>Pretty good</span>
                     </button>
 
-                    <button class="mood-option" type="button">
+                    <button class="mood-option" type="button" data-mood="Great" aria-pressed="false">
                         <span class="mood-icon">☺</span>
                         <span>Great</span>
                     </button>
 
                 </div>
 
-                <button class="skip-button" type="button">
+                <p class="mood-feedback" id="mood-feedback" role="status" aria-live="polite"></p>
+
+                <button class="skip-button" id="skip-mood-checkin" type="button">
                     Skip for now →
                 </button>
 
@@ -584,6 +584,7 @@
     <!-- Dashboard authentication -->
     <script src="/scripts/dashboard.js"></script>
     <script src="/scripts/account-avatar.js"></script>
+    <script src="/scripts/dashboard-mood.js"></script>
 
     <!-- Profile menu -->
     <script src="/scripts/profile-menu.js"></script>

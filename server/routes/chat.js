@@ -9,6 +9,11 @@ const router = express.Router();
 
 const supabase = require("../config/supabase");
 const gemini = require("../config/gemini");
+const {
+    ALLOWED_MOODS,
+    getMoodCycleDate,
+    isValidIanaTimezone
+} = require("../utils/mood-cycle");
 
 
 // =========================================
@@ -58,6 +63,32 @@ function resolvePlanId(value) {
 function isConversationLimitDatabaseError(error) {
     return error?.code === "P0001" &&
         error?.message === "CONVERSATION_LIMIT_EXCEEDED";
+}
+
+
+async function loadCurrentMood(userId, timezone, now = new Date()) {
+    if (!isValidIanaTimezone(timezone)) {
+        const timezoneError = new Error("A valid IANA timezone is required.");
+        timezoneError.status = 400;
+        throw timezoneError;
+    }
+
+    const moodDate = getMoodCycleDate(timezone, now);
+    const { data, error } = await supabase
+        .from("daily_moods")
+        .select("mood, mood_date, timezone, updated_at")
+        .eq("user_id", userId)
+        .eq("mood_date", moodDate)
+        .maybeSingle();
+
+    if (error) throw error;
+
+    return {
+        mood: ALLOWED_MOODS.has(data?.mood) ? data.mood : null,
+        moodDate,
+        timezone,
+        updatedAt: data?.updated_at || null
+    };
 }
 
 
@@ -559,7 +590,7 @@ function buildTemperamentInstructions(selections) {
 }
 
 
-function buildSystemInstruction(profile = {}, reactionContext = {}) {
+function buildSystemInstruction(profile = {}, reactionContext = {}, currentMood = null) {
 
     if (!profile || typeof profile !== "object" || Array.isArray(profile)) {
         profile = {};
@@ -639,6 +670,16 @@ SAFETY:
 USER CONTEXT:
 
 ${JSON.stringify(userContext, null, 2)}
+
+CURRENT MOOD CHECK-IN:
+
+${ALLOWED_MOODS.has(currentMood)
+        ? `The user selected "${currentMood}" in the current daily check-in cycle.`
+        : "There is no saved mood selection for the current daily check-in cycle."}
+- Treat a selected mood as temporary, self-reported context, not a diagnosis or a complete account of how the user feels now.
+- The user's current words and circumstances may differ from this selection; respond to what they say now.
+- A mood selection alone is not evidence of crisis. Follow the safety guidance when the conversation itself calls for it.
+- Do not refer to internal mood scores or reveal implementation details.
 
 TEMPERAMENT INSTRUCTIONS:
 
@@ -1058,6 +1099,80 @@ function logConversationError(action, error) {
 }
 
 
+router.get("/mood/current", authenticateUser, async (req, res) => {
+    try {
+        const currentMood = await loadCurrentMood(
+            req.user.id,
+            req.query?.timezone
+        );
+        return res.json(currentMood);
+    } catch (error) {
+        if (error.status === 400) {
+            return res.status(400).json({ error: error.message });
+        }
+        console.error("SOLACE MOOD LOAD ERROR:", error);
+        return res.status(500).json({ error: "Unable to load today's mood check-in." });
+    }
+});
+
+
+router.put("/mood/current", authenticateUser, async (req, res) => {
+    try {
+        const { mood, timezone } = req.body || {};
+        if (!ALLOWED_MOODS.has(mood)) {
+            return res.status(400).json({ error: "Choose one of the available moods." });
+        }
+        if (!isValidIanaTimezone(timezone)) {
+            return res.status(400).json({ error: "A valid IANA timezone is required." });
+        }
+
+        const moodDate = getMoodCycleDate(timezone);
+        const { data: previousRecord, error: previousError } = await supabase
+            .from("daily_moods")
+            .select("mood")
+            .eq("user_id", req.user.id)
+            .eq("mood_date", moodDate)
+            .maybeSingle();
+
+        if (previousError) throw previousError;
+
+        const { data, error } = await supabase
+            .from("daily_moods")
+            .upsert({
+                user_id: req.user.id,
+                mood,
+                mood_date: moodDate,
+                timezone,
+                updated_at: new Date().toISOString()
+            }, { onConflict: "user_id,mood_date" })
+            .select("mood, mood_date, timezone, created_at, updated_at")
+            .single();
+
+        if (error) throw error;
+        if (!data || data.mood !== mood || data.mood_date !== moodDate) {
+            throw new Error("Supabase did not confirm the mood update.");
+        }
+
+        return res.json({
+            mood: data.mood,
+            moodDate: data.mood_date,
+            timezone: data.timezone,
+            previousMood: ALLOWED_MOODS.has(previousRecord?.mood)
+                ? previousRecord.mood
+                : null,
+            createdAt: data.created_at,
+            updatedAt: data.updated_at
+        });
+    } catch (error) {
+        if (error.status === 400) {
+            return res.status(400).json({ error: error.message });
+        }
+        console.error("SOLACE MOOD SAVE ERROR:", error);
+        return res.status(500).json({ error: "Unable to save your mood. Please try again." });
+    }
+});
+
+
 router.get("/conversations", authenticateUser, async (req, res) => {
 
     try {
@@ -1362,6 +1477,10 @@ router.post(
                 profile,
                 dateOfBirth
             } = await loadUserPreferences(req.user.id);
+            const currentMood = await loadCurrentMood(
+                req.user.id,
+                req.body.timezone
+            );
 
             const requestedConversationId = req.body.conversationId;
 
@@ -1486,7 +1605,7 @@ router.post(
                 ];
                 const systemInstruction = buildSystemInstruction(profile, {
                     previousUserMessageReaction: conversationContext.previousUserMessageReaction
-                });
+                }, currentMood.mood);
                 let generated;
 
                 try {

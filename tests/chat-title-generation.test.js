@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const Module = require("node:module");
 const test = require("node:test");
+const { getMoodCycleDate } = require("../server/utils/mood-cycle");
 
 const CONVERSATION_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -12,7 +13,10 @@ function createHarness({
     reactionPersistenceFails = false,
     structuredGenerationFails = false,
     profilePlan = "free",
-    existingConversationCount = 0
+    existingConversationCount = 0,
+    initialMood = null,
+    moodReadFails = false,
+    moodWriteFails = false
 } = {}) {
     const state = {
         conversation: null,
@@ -29,7 +33,18 @@ function createHarness({
         structuredGenerationFails,
         replyFallbackCalls: 0,
         profilePlan,
-        conversationCount: existingConversationCount
+        conversationCount: existingConversationCount,
+        dailyMoodRecord: initialMood ? {
+            user_id: "user-1",
+            mood: initialMood,
+            mood_date: getMoodCycleDate("UTC"),
+            timezone: "UTC",
+            created_at: "2026-01-01T00:00:00.000Z",
+            updated_at: "2026-01-01T00:00:00.000Z"
+        } : null,
+        dailyMoodQueries: [],
+        moodReadFails,
+        moodWriteFails
     };
 
     class Query {
@@ -45,6 +60,7 @@ function createHarness({
 
         select() { return this; }
         insert(payload) { this.operation = "insert"; this.payload = payload; return this; }
+        upsert(payload, options) { this.operation = "upsert"; this.payload = payload; this.options = options; return this; }
         update(payload) { this.operation = "update"; this.payload = payload; return this; }
         delete() { this.operation = "delete"; return this; }
         eq(key, value) { this.filters[key] = value; return this; }
@@ -54,6 +70,38 @@ function createHarness({
         maybeSingle() { this.singleResult = true; return this; }
 
         async execute() {
+            if (this.table === "daily_moods") {
+                state.dailyMoodQueries.push({ ...this.filters, operation: this.operation });
+                if (this.operation === "select" && state.moodReadFails) {
+                    return { data: null, error: new Error("mock daily mood read failure") };
+                }
+                if (this.operation === "upsert" && state.moodWriteFails) {
+                    return { data: null, error: new Error("mock daily mood write failure") };
+                }
+                if (this.operation === "select") {
+                    const record = state.dailyMoodRecord &&
+                        state.dailyMoodRecord.user_id === this.filters.user_id &&
+                        state.dailyMoodRecord.mood_date === this.filters.mood_date
+                        ? state.dailyMoodRecord
+                        : null;
+                    return { data: record, error: null };
+                }
+                if (this.operation === "upsert") {
+                    const previous = state.dailyMoodRecord &&
+                        state.dailyMoodRecord.user_id === this.payload.user_id &&
+                        state.dailyMoodRecord.mood_date === this.payload.mood_date
+                        ? state.dailyMoodRecord
+                        : null;
+                    state.dailyMoodRecord = {
+                        id: previous?.id || "daily-mood-1",
+                        created_at: previous?.created_at || "2026-01-01T00:00:00.000Z",
+                        ...previous,
+                        ...this.payload
+                    };
+                    return { data: state.dailyMoodRecord, error: null };
+                }
+            }
+
             if (this.table === "profiles") {
                 return { data: {
                     id: "user-1",
@@ -240,6 +288,7 @@ function createHarness({
     const router = {
         get: (...args) => routes.push({ method: "get", args }),
         post: (...args) => routes.push({ method: "post", args }),
+        put: (...args) => routes.push({ method: "put", args }),
         patch: (...args) => routes.push({ method: "patch", args }),
         delete: (...args) => routes.push({ method: "delete", args })
     };
@@ -266,8 +315,11 @@ function createHarness({
     const conversationHandler = routes.find(route => route.method === "get" && route.args[0] === "/conversations/:conversationId").args.at(-1);
     const messageReactionRoute = routes.find(route => route.method === "patch" && route.args[0] === "/messages/:messageId/reaction");
     const messageReactionHandler = messageReactionRoute.args.at(-1);
+    const currentMoodGetHandler = routes.find(route => route.method === "get" && route.args[0] === "/mood/current").args.at(-1);
+    const currentMoodPutHandler = routes.find(route => route.method === "put" && route.args[0] === "/mood/current").args.at(-1);
+    const currentMoodGetRoute = routes.find(route => route.method === "get" && route.args[0] === "/mood/current");
 
-    async function send(message, { newConversation = false, clientPlan } = {}) {
+    async function send(message, { newConversation = false, clientPlan, timezone = "UTC" } = {}) {
         const response = {
             statusCode: 200,
             status(code) { this.statusCode = code; return this; },
@@ -276,6 +328,7 @@ function createHarness({
         await postHandler({
             body: {
                 message,
+                timezone,
                 ...(!newConversation && state.conversation ? { conversationId: CONVERSATION_ID } : {}),
                 ...(clientPlan !== undefined ? { plan: clientPlan } : {})
             },
@@ -345,7 +398,27 @@ function createHarness({
         return { response, continued };
     }
 
-    return { state, send, rename, remove, reloadConversationList, getConversationListResponse, loadConversation, setManualReaction, authenticateReactionRequest };
+    async function readCurrentMood(userId = "user-1", timezone = "UTC") {
+        const response = { statusCode: 200, json(body) { this.body = body; return this; }, status(code) { this.statusCode = code; return this; } };
+        await currentMoodGetHandler({ user: { id: userId }, query: { timezone } }, response);
+        return response;
+    }
+
+    async function saveMood(mood, userId = "user-1", timezone = "UTC", clientMoodDate = undefined, clientUserId = undefined) {
+        const response = { statusCode: 200, json(body) { this.body = body; return this; }, status(code) { this.statusCode = code; return this; } };
+        await currentMoodPutHandler({ user: { id: userId }, body: { mood, timezone, mood_date: clientMoodDate, user_id: clientUserId } }, response);
+        return response;
+    }
+
+    async function authenticateMoodRequest(authorization) {
+        const middleware = currentMoodGetRoute.args[1];
+        const response = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
+        let continued = false;
+        await middleware({ headers: authorization ? { authorization } : {} }, response, () => { continued = true; });
+        return { response, continued };
+    }
+
+    return { state, send, rename, remove, reloadConversationList, getConversationListResponse, loadConversation, setManualReaction, authenticateReactionRequest, readCurrentMood, saveMood, authenticateMoodRequest };
 }
 
 test("new conversations store the first user message as a temporary title", async () => {
@@ -630,4 +703,106 @@ test("deleting a conversation releases its slot and client plan input cannot byp
     assert.equal(state.conversationCount, 1);
     assert.equal((await send("Replacement conversation", { newConversation: true })).statusCode, 200);
     assert.equal(state.conversationCount, 2);
+});
+
+test("current mood loads only the authenticated user's server-calculated cycle row", async () => {
+    const { state, readCurrentMood } = createHarness({ initialMood: "A bit down" });
+    const response = await readCurrentMood("user-1", "UTC");
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.body.mood, "A bit down");
+    assert.equal(response.body.moodDate, getMoodCycleDate("UTC"));
+    assert.equal(state.dailyMoodQueries[0].user_id, "user-1");
+    assert.equal(state.dailyMoodQueries[0].mood_date, response.body.moodDate);
+});
+
+test("mood selection upserts one cycle record and returns the previous selection", async () => {
+    const { state, saveMood } = createHarness();
+    const first = await saveMood("Okay", "user-1", "America/Los_Angeles", "1900-01-01");
+    const createdAt = first.body.createdAt;
+    const second = await saveMood("Pretty good", "user-1", "America/Los_Angeles");
+
+    assert.equal(first.statusCode, 200);
+    assert.equal(first.body.previousMood, null);
+    assert.equal(second.statusCode, 200);
+    assert.equal(second.body.previousMood, "Okay");
+    assert.equal(state.dailyMoodRecord.mood, "Pretty good");
+    assert.equal(state.dailyMoodRecord.created_at, createdAt);
+    assert.equal(state.dailyMoodQueries.filter(query => query.operation === "upsert").length, 2);
+    assert.equal(state.dailyMoodRecord.user_id, "user-1");
+    assert.notEqual(first.body.moodDate, "1900-01-01");
+});
+
+test("mood API rejects unsupported moods and invalid IANA timezones", async () => {
+    const { state, saveMood, readCurrentMood } = createHarness();
+    assert.equal((await saveMood("ecstatic" )).statusCode, 400);
+    assert.equal((await saveMood("Okay", "user-1", "Mars/Olympus")).statusCode, 400);
+    assert.equal((await readCurrentMood("user-1", "not-a-timezone")).statusCode, 400);
+    assert.equal(state.dailyMoodRecord, null);
+    assert.equal(state.dailyMoodQueries.filter(query => query.operation === "upsert").length, 0);
+});
+
+test("mood routes require authentication and scope access to the authenticated user", async () => {
+    const harness = createHarness({ initialMood: "Great" });
+    const unauthenticated = await harness.authenticateMoodRequest();
+    assert.equal(unauthenticated.response.statusCode, 401);
+    assert.equal(unauthenticated.continued, false);
+
+    const otherUserMood = await harness.readCurrentMood("user-2", "UTC");
+    assert.equal(otherUserMood.body.mood, null);
+    assert.equal(harness.state.dailyMoodQueries.at(-1).user_id, "user-2");
+    const otherUserSave = await harness.saveMood("Okay", "user-2", "UTC", undefined, "user-1");
+    assert.equal(otherUserSave.statusCode, 200);
+    assert.equal(harness.state.dailyMoodRecord.user_id, "user-2");
+});
+
+test("each chat generation loads the current mood and includes safe temporary context", async () => {
+    const { state, send } = createHarness({ initialMood: "Really low" });
+    const first = await send("I have had a difficult morning.");
+    const second = await send("Can we talk about work?");
+
+    assert.equal(first.statusCode, 200);
+    assert.equal(second.statusCode, 200);
+    assert.equal(state.dailyMoodQueries.filter(query => query.operation === "select").length, 2);
+    for (const request of state.generationRequests) {
+        assert.match(request.config.systemInstruction, /selected "Really low"/);
+        assert.match(request.config.systemInstruction, /temporary, self-reported context/);
+        assert.match(request.config.systemInstruction, /not evidence of crisis/);
+        assert.doesNotMatch(request.config.systemInstruction, /1990-01-01/);
+    }
+    assert.equal(state.dailyMoodQueries.every(query => query.user_id === "user-1"), true);
+});
+
+test("chat rejects an invalid timezone before creating or saving a conversation", async () => {
+    const { state, send } = createHarness();
+    const originalError = console.error;
+    console.error = () => {};
+    let response;
+    try {
+        response = await send("Hello", { timezone: "Mars/Olympus" });
+    } finally {
+        console.error = originalError;
+    }
+
+    assert.equal(response.statusCode, 400);
+    assert.equal(state.conversation, null);
+    assert.equal(state.messages.length, 0);
+    assert.equal(state.supportCalls, 0);
+});
+
+test("mood database failures return stable errors without claiming a save", async () => {
+    const originalError = console.error;
+    console.error = () => {};
+    try {
+        const readFailure = createHarness({ moodReadFails: true });
+        assert.equal((await readFailure.readCurrentMood()).statusCode, 500);
+
+        const writeFailure = createHarness({ moodWriteFails: true });
+        const response = await writeFailure.saveMood("Okay");
+        assert.equal(response.statusCode, 500);
+        assert.match(response.body.error, /Unable to save your mood/);
+        assert.equal(writeFailure.state.dailyMoodRecord, null);
+    } finally {
+        console.error = originalError;
+    }
 });

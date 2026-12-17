@@ -71,6 +71,10 @@ Build a functional, personalised AI companion that adapts its communication styl
 - Free-plan conversation creation is enforced atomically by the installed `conversations_enforce_plan_limit` database trigger (maximum two conversations). The chat API maps its `CONVERSATION_LIMIT_EXCEEDED` database exception to HTTP 409 with the stable `CONVERSATION_LIMIT_EXCEEDED` code; it does not trust a client-supplied plan or perform a race-prone count check.
 - The chat account area and profile sidebar show the server-returned plan after loading. A bottom floating caution notice appears for the limit error only, with actions to manage conversations or open the minimal Plans placeholder. No payment processing or schema changes were added.
 - Mocked chat tests cover authenticated plan retrieval, the two-conversation limit boundary, database error mapping, deletion releasing a conversation slot, and frontend notice behavior.
+- Daily mood check-ins use the verified `public.daily_moods` table with its existing RLS enabled and table privileges limited to `service_role`; the frontend never accesses the table directly. Authenticated mood routes scope every lookup and upsert to `req.user.id`, validate the five mood values and IANA timezone, and derive the cycle date on the server.
+- Mood cycles change at 6:00 AM in the browser's validated local timezone. The unique `(user_id, mood_date)` key is used to upsert the current selection, preserving previous cycle rows. The dashboard restores an existing cycle selection as a follow-up prompt, supports a non-persisting skip, and uses predefined acknowledgements for first, unchanged, and changed selections.
+- Every chat-generation request retrieves the authenticated user's mood for the server-calculated current cycle. The AI Temperament Engine receives it as temporary self-reported context; mood is not treated as a diagnosis or crisis signal, and safety guidance and current user messages take precedence.
+- Mocked mood tests cover 6:00 AM boundaries, timezone validation, DST and calendar rollovers, authenticated user scoping, loading and upserting, invalid inputs, chat mood context and privacy, dashboard restoration, acknowledgement selection, and skip behavior.
 - User message and recent conversation history retrieved from Supabase are passed to Gemini.
 - Basic per-user in-memory rate limiting implemented.
 
@@ -98,6 +102,7 @@ Preferences are stored in the Supabase profiles table.
 - Dashboard page implemented.
 - Navigation and authentication controls implemented.
 - Chat entry point implemented.
+- Authenticated dashboard users receive a daily mood check-in based on their local 6:00 AM cycle. Saved selections restore without replaying the initial prompt; same-cycle changes update the existing row, and skip does not persist a selection.
 - Theme switching implemented.
 - User profile navigation initiated.
 
@@ -134,6 +139,7 @@ Preferences are stored in the Supabase profiles table.
 - Message composer implemented.
 - Typing indicator implemented.
 - Gemini context is retrieved from saved conversation messages on the backend.
+- Each authenticated chat generation loads the user's current-cycle mood using the validated browser timezone and includes it in the system context as temporary, non-diagnostic information.
 - Gemini responses integrated.
 - Dark/light theme handling implemented.
 - Mobile sidebar interactions implemented.
@@ -202,6 +208,7 @@ These are future possibilities, not necessarily completed features.
 ## 7. Known Limitations
 
 - Live end-to-end message writes against Supabase were not exercised; persistence flow was verified with mocked Supabase and Gemini clients. Read-only access to both new tables was confirmed.
+- Daily mood API and dashboard persistence were verified with mocked Supabase clients; a live authenticated mood write, timezone transition, and Gemini response using saved mood remain integration checks.
 - In-memory rate limiting is not suitable for distributed production deployment.
 - Profile picture upload is not implemented; no existing upload flow or Storage integration was found in the inspected frontend files.
 - AI temperament needs systematic testing.
