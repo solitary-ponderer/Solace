@@ -10,11 +10,18 @@ A space to express, reflect, and reconnect with yourself.
 
 \<br/>
 
-\<a href="[https://solaceonlineai.vercel.app](https://solaceonlineai.vercel.app)">   \<img src="[https://img.shields.io/badge/EXPLORE_SOLACE-Visit_Live_Application-5279A8?style=for-the-badge](https://img.shields.io/badge/EXPLORE_SOLACE-Visit_Live_Application-5279A8?style=for-the-badge)" alt="Explore SOLACE"/> \</a> \<a href="[https://github.com/solitary-ponderer/Solace](https://github.com/solitary-ponderer/Solace)">   \<img src="[https://img.shields.io/badge/SOURCE_CODE-GitHub-20242D?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/SOURCE_CODE-GitHub-20242D?style=for-the-badge\&logo=github\&logoColor=white)" alt="GitHub"/> \</a>
+\<a href="[https://solaceonlineai.vercel.app](https://solaceonlineai.vercel.app)">
+&#x20; \<img src="[https://img.shields.io/badge/EXPLORE_SOLACE-Visit_Live_Application-5279A8?style=for-the-badge](https://img.shields.io/badge/EXPLORE_SOLACE-Visit_Live_Application-5279A8?style=for-the-badge)" alt="Explore SOLACE"/>
+\</a>
+\<a href="[https://github.com/solitary-ponderer/Solace](https://github.com/solitary-ponderer/Solace)">
+&#x20; \<img src="[https://img.shields.io/badge/SOURCE_CODE-GitHub-20242D?style=for-the-badge&logo=github&logoColor=white](https://img.shields.io/badge/SOURCE_CODE-GitHub-20242D?style=for-the-badge\&logo=github\&logoColor=white)" alt="GitHub"/>
+\</a>
 
 \<br/>\<br/>
 
-\<img src="[https://img.shields.io/badge/STATUS-Active_Development-5279A8?style=flat-square](https://img.shields.io/badge/STATUS-Active_Development-5279A8?style=flat-square)"/> \<img src="[https://img.shields.io/badge/PLATFORM-Web-64748B?style=flat-square](https://img.shields.io/badge/PLATFORM-Web-64748B?style=flat-square)"/> \<img src="[https://img.shields.io/badge/LICENSE-MIT-64748B?style=flat-square](https://img.shields.io/badge/LICENSE-MIT-64748B?style=flat-square)"/>
+\<img src="[https://img.shields.io/badge/STATUS-Active_Development-5279A8?style=flat-square](https://img.shields.io/badge/STATUS-Active_Development-5279A8?style=flat-square)"/>
+\<img src="[https://img.shields.io/badge/PLATFORM-Web-64748B?style=flat-square](https://img.shields.io/badge/PLATFORM-Web-64748B?style=flat-square)"/>
+\<img src="[https://img.shields.io/badge/LICENSE-MIT-64748B?style=flat-square](https://img.shields.io/badge/LICENSE-MIT-64748B?style=flat-square)"/>
 
 \</div>
 
@@ -24,9 +31,7 @@ A space to express, reflect, and reconnect with yourself.
 
 > Sometimes, people don't need an answer. They just need a space where they can talk.
 
-SOLACE is built around this simple thought.
-
-It is an AI-powered emotional support platform designed to provide users with a personalised, approachable space to express their thoughts and navigate moments of emotional difficulty.
+SOLACE is an AI-powered emotional support platform designed to provide users with a personalised space to express their thoughts, reflect on their emotions, and navigate difficult moments.
 
 Rather than treating every conversation the same way, SOLACE takes individual preferences into account, adapting its conversational approach to create a more comfortable experience.
 
@@ -34,115 +39,94 @@ Rather than treating every conversation the same way, SOLACE takes individual pr
 
 ---
 
-## 02 / What Makes SOLACE Different
+## 02 / Core Features
 
-\<table>
-\<tr>
-\<td width="50%" valign="top">
+\<table> \<tr> \<td width="50%" valign="top">
 
 ### ◈ Personalised Conversations
 
 An AI companion that adapts its conversational tone and support approach to individual preferences.
 
-\</td>
-\<td width="50%" valign="top">
+\</td> \<td width="50%" valign="top">
 
-### ◈ A Profile That Understands You
+### ◈ Personalised Onboarding
 
-Personalised onboarding that captures interests, communication preferences, and individual support needs.
+A profile built around communication preferences, interests, and individual support needs.
 
-\</td>
-\</tr>
-\<tr>
-\<td width="50%" valign="top">
+\</td> \</tr> \<tr> \<td width="50%" valign="top">
 
-### ◈ Your Conversations, Your Space
+### ◈ Conversation Management
 
-Create and revisit conversations, manage chat history, and continue where you left off.
-
-\</td>
-\<td width="50%" valign="top">
-
-### ◈ Daily Mood Check-ins
-
-A space to record daily moods and reflect on emotional patterns over time.
-
-\</td>
-\</tr>
-\<tr>
-\<td width="50%" valign="top">
-
-### ◈ Context-Aware AI
-
-Relevant conversation history and profile preferences help shape more contextual responses.
+Create, revisit, and manage conversations while maintaining continuity.
 
 \</td> \<td width="50%" valign="top">
 
-### ◈ Built with Safety in Mind
+### ◈ Daily Mood Check-ins
 
-Behavioural guidelines designed to encourage respectful, non-judgmental and responsible interactions.
+Record daily moods and reflect on emotional experiences.
 
-\</td> \</tr> \</table>
+\</td> \</tr> \<tr> \<td width="50%" valign="top">
+
+### ◈ Context-Aware AI
+
+Relevant conversation history and user preferences help shape contextual responses.
+
+\</td> \<td width="50%" valign="top">
+
+### ◈ Responsible AI
+
+Behavioural guidelines designed to encourage respectful and non-judgmental interactions.
+
+\</td>
+\</tr>
+\</table>
 
 ---
 
-## 03 / The Experience
-
-SOLACE is designed around three principles:
-
-| Principle   | What it means                                                             |
-| :---------- | :------------------------------------------------------------------------ |
-| Personal    | Conversations should reflect individual preferences.                      |
-| Comfortable | The interface should feel approachable and uncomplicated.                 |
-| Responsible | Emotional support requires thoughtful AI behaviour and clear limitations. |
-
----
-
-## 04 / Technology
-
-Built using a lightweight web stack with an AI-powered backend.
+## 03 / Technology Stack
 
 \<div align="center">
 
-### FRONTEND
+**FRONTEND**
 
 \<img src="[https://skillicons.dev/icons?i=html,css,js](https://skillicons.dev/icons?i=html,css,js)" alt="HTML CSS JavaScript"/>
 
-### BACKEND
+**BACKEND**
 
 \<img src="[https://skillicons.dev/icons?i=nodejs,express](https://skillicons.dev/icons?i=nodejs,express)" alt="Node.js Express"/>
 
-### DATABASE & AI
+**DATABASE & AI**
 
-\<img src="[https://skillicons.dev/icons?i=supabase](https://skillicons.dev/icons?i=supabase)" alt="Supabase"/> \<img src="[https://img.shields.io/badge/Google_Gemini-AI_Integration-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white](https://img.shields.io/badge/Google_Gemini-AI_Integration-8E75B2?style=for-the-badge\&logo=googlegemini\&logoColor=white)" alt="Google Gemini"/>
+\<img src="[https://skillicons.dev/icons?i=supabase](https://skillicons.dev/icons?i=supabase)" alt="Supabase"/>
+\<img src="[https://img.shields.io/badge/Google_Gemini-AI_Integration-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white](https://img.shields.io/badge/Google_Gemini-AI_Integration-8E75B2?style=for-the-badge\&logo=googlegemini\&logoColor=white)" alt="Google Gemini"/>
 
-### DEPLOYMENT
+**DEPLOYMENT & VERSION CONTROL**
 
 \<img src="[https://skillicons.dev/icons?i=vercel,github](https://skillicons.dev/icons?i=vercel,github)" alt="Vercel and GitHub"/>
 
 \</div>
 
-| Layer    | Technology            | Responsibility                      |
-| :------- | :-------------------- | :---------------------------------- |
-| Frontend | HTML, CSS, JavaScript | User interface and interactions     |
-| Runtime  | Node.js               | Server-side execution               |
-| Backend  | Express.js            | API endpoints and application logic |
-| Database | Supabase              | Authentication and persistent data  |
-| AI       | Google Gemini         | Conversational response generation  |
-| Hosting  | Vercel                | Application deployment              |
+| Layer      | Technology            | Purpose                               |
+| ---------- | --------------------- | ------------------------------------- |
+| Frontend   | HTML, CSS, JavaScript | User interface                        |
+| Runtime    | Node.js               | Server-side execution                 |
+| Backend    | Express.js            | API and application logic             |
+| Database   | Supabase              | Authentication and persistent storage |
+| AI         | Google Gemini         | Conversational intelligence           |
+| Deployment | Vercel                | Hosting and deployment                |
 
 ---
 
-## 05 / How It Works
+## 04 / System Architecture
 
-The application follows a client-server architecture.
+SOLACE follows a client-server architecture connecting the web interface, backend services, database, and AI provider.
 
 ```mermaid
 flowchart TD
     A["User"] --> B["SOLACE Web Interface"]
     B --> C["Express.js Backend"]
     C --> D["Authentication & User Context"]
-    D --> E["Supabase"]
+    D <--> E["Supabase"]
     C --> F["Conversation Context"]
     F --> G["Google Gemini API"]
     G --> H["Response Processing"]
@@ -160,20 +144,20 @@ flowchart TD
     class E database
 ```
 
+### Request Lifecycle
+
 1. The user interacts with SOLACE through the web interface.
 2. The backend validates the request and handles authentication.
 3. Relevant user preferences and conversation context are retrieved.
 4. Google Gemini processes the contextual information and generates a response.
-5. The response is processed and stored.
-6. SOLACE displays the generated response in the conversation.
+5. The response is processed and persisted.
+6. SOLACE displays the generated response.
 
 ---
 
-## 06 / Getting Started
+## 05 / Getting Started
 
-Want to explore the project locally?
-
-### Requirements
+### Prerequisites
 
 - Node.js 22 or later
 - npm
@@ -182,27 +166,27 @@ Want to explore the project locally?
 
 ### Installation
 
-**Clone the repository**
+**1. Clone the repository**
 
 ```bash
 git clone https://github.com/solitary-ponderer/Solace.git
 ```
 
-**Navigate into the project**
+**2. Navigate into the project**
 
 ```bash
 cd Solace
 ```
 
-**Install dependencies**
+**3. Install dependencies**
 
 ```bash
 npm install
 ```
 
-**Configure environment variables**
+**4. Configure environment variables**
 
-Create a `.env` file in the project root and configure your credentials according to the server configuration.
+Create a `.env` file in the project root.
 
 ```env
 PORT=5000
@@ -217,44 +201,40 @@ SOLACE_GEMINI_API_KEY=your_gemini_api_key
 SOLACE_GEMINI_MODEL=your_supported_model
 ```
 
-**Start the development server**
+Make sure the variable names match your backend configuration.
+
+**5. Start the development server**
 
 ```bash
 npm run dev
 ```
 
-The application should now be accessible at:
+The application should be accessible at:
 
-```text
-http://localhost:5000
-```
+`http://localhost:5000`
 
 ---
 
-## 07 / Security & Responsible AI
+## 06 / Security & Responsible AI
 
-SOLACE handles conversations that may contain sensitive personal information. Security and responsible implementation are therefore important parts of the project.
-
-Some of the key considerations include:
+SOLACE handles conversations that may contain sensitive personal information. Security and responsible implementation are important considerations.
 
 - Server-side handling of sensitive API credentials.
 - Authentication and user-specific data access.
 - Origin validation and request protection.
 - Input validation and rate limiting.
 - Responsible AI response handling.
-- Clear boundaries around the capabilities of AI-generated support.
+- Clear boundaries around AI-generated support.
 
-**A note on mental health:** SOLACE is not a medical application and does not replace professional therapy, diagnosis, treatment, or emergency assistance. AI-generated responses can be inaccurate. Users experiencing a crisis should seek qualified professional or emergency support.
+**Disclaimer:** SOLACE is not a substitute for professional mental healthcare, therapy, diagnosis, or emergency services. AI-generated responses may be inaccurate. Users experiencing a crisis should seek qualified professional or emergency assistance.
 
 ---
 
-## 08 / Development
+## 07 / Future Development
 
-SOLACE is an evolving project.
+SOLACE is an evolving project. Its development focuses on improving the conversational experience, strengthening the backend, and expanding its capabilities.
 
-The focus is on improving the conversational experience, strengthening the backend, and developing features that make the platform more useful and reliable.
-
-Future improvements may include:
+Potential areas of improvement include:
 
 - Enhanced conversational memory.
 - More detailed mood insights.
@@ -264,38 +244,36 @@ Future improvements may include:
 
 ---
 
-## 09 / Contributing
-
-Interested in contributing to SOLACE?
+## 08 / Contributing
 
 Contributions, suggestions, and constructive feedback are welcome.
 
-If you have an idea that could make SOLACE better, feel free to:
+If you would like to contribute:
 
-- Fork the repository.
-- Explore the existing implementation.
-- Develop your improvement.
-- Submit a pull request.
+1. Fork the repository.
+2. Explore the existing implementation.
+3. Develop your improvements.
+4. Submit a pull request.
 
-You can also open an issue to report bugs or discuss potential improvements.
+You can also open an issue to report bugs or suggest new features.
 
 ---
 
-## 10 / Acknowledgements
+## 09 / Acknowledgements
 
-Built with curiosity, experimentation, and the belief that technology can contribute to making emotional support more accessible.
+SOLACE is built with curiosity, experimentation, and the belief that technology can contribute to making emotional support more accessible.
 
 \<div align="center">
 
-### SOLACE
+## SOLACE
 
-**A little less alone.**
+### A little less alone.
 
 \<br/>
 
-Developed by **Arkonil Sarkar**
+**Developed by Arkonil Sarkar**
 
-[GitHub](https://github.com/solitary-ponderer) · [Live Application](https://solaceonlineai.vercel.app) · [Repository](https://github.com/solitary-ponderer/Solace)
+\<a href="[https://github.com/solitary-ponderer](https://github.com/solitary-ponderer)">GitHub\</a> · \<a href="[https://github.com/solitary-ponderer/Solace](https://github.com/solitary-ponderer/Solace)">Repository\</a> · \<a href="[https://solaceonlineai.vercel.app](https://solaceonlineai.vercel.app)">Live Application\</a>
 
 \<br/>
 
