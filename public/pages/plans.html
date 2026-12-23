@@ -1,13 +1,85 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+    
+    <!-- =========================================
+        BASIC DOCUMENT INFORMATION
+    ========================================== -->
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Plans & Pricing | SOLACE</title>
+
+    <meta name="description" content="Explore SOLACE plans and find the right way to experience personalised AI-powered mental wellness support. Discover available subscription options, compare features and choose a plan that fits your needs. Take a step towards a more supportive and connected wellness experience with SOLACE.">
+
+    <meta name="author" content="SOLACE Team">
+    <meta name="developer" content="Arkonil Sarkar">
+    <meta name="robots" content="index, follow">
+
+
+    <!-- =========================================
+        BROWSER APPEARANCE
+    ========================================== -->
+
     <meta name="theme-color" content="#101c2d">
-    <title>Plans | SOLACE</title>
+    <meta name="color-scheme" content="light dark">
+
+
+    <!-- Apply saved theme before stylesheets load -->
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem("solace-theme");
+
+            const theme =
+                savedTheme === "light" || savedTheme === "dark"
+                    ? savedTheme
+                    : "dark";
+
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
+
+    <!-- =========================================
+        OPEN GRAPH / SOCIAL MEDIA
+    ========================================== -->
+
+    <meta property="og:title" content="Plans & Pricing | SOLACE">
+    <meta property="og:description" content="Find the right SOLACE plan for your mental wellness journey. Explore subscription options and discover a more personalised AI-powered support experience.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SOLACE">
+    <meta property="og:url" content="https://solaceonlineai.vercel.app/">
+    <meta property="og:image" content="https://solaceonlineai.vercel.app/images/og_banner.png">
+    <meta property="og:image:alt" content="SOLACE — A little less alone.">
+
+
+    <!-- =========================================
+        TWITTER / X PREVIEW
+    ========================================== -->
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Plans & Pricing | SOLACE">
+    <meta name="twitter:description" content="Explore SOLACE subscription options and find a plan that fits your mental wellness needs.">
+    <meta name="twitter:image" content="https://solaceonlineai.vercel.app/images/og_banner.png">
+
+
+    <!-- =========================================
+        FAVICON
+    ========================================== -->
+
+    <link rel="icon" type="image/png" href="/images/favicon.png">
+
+
+    <!-- =========================================
+        FONT CONNECTIONS
+    ========================================== -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="/styles/chat.css">
     <link rel="stylesheet" href="/styles/plans.css">
 </head>

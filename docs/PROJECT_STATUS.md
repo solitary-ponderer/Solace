@@ -13,7 +13,7 @@ Repository:
 https://github.com/solitary-ponderer/Solace.git
 
 Production deployment:
-https://solace-amber-xi.vercel.app/
+https://solaceonlineai.vercel.app/
 
 Local project path:
 D:\Projects\Solace
