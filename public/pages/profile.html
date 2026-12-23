@@ -2,26 +2,86 @@
 <html lang="en" data-theme="dark">
 
 <head>
+    
+    <!-- =========================================
+        BASIC DOCUMENT INFORMATION
+    ========================================== -->
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Profile Settings | SOLACE</title>
 
+    <meta name="description" content="Manage your SOLACE profile and personalise your mental wellness experience. Update your personal details, interests and preferences to make your AI companion experience more relevant to your needs and interaction style.">
+
     <meta name="author" content="SOLACE Team">
     <meta name="developer" content="Arkonil Sarkar">
-    <meta name="description" content="Manage your personal details and preferences to personalise your SOLACE experience.">
+    <meta name="robots" content="noindex, nofollow">
+
+
+    <!-- =========================================
+        BROWSER APPEARANCE
+    ========================================== -->
+
     <meta name="theme-color" content="#101c2d">
     <meta name="color-scheme" content="light dark">
+
+
+    <!-- Apply saved theme before stylesheets load -->
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem("solace-theme");
+
+            const theme =
+                savedTheme === "light" || savedTheme === "dark"
+                    ? savedTheme
+                    : "dark";
+
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
+
+    <!-- =========================================
+        OPEN GRAPH / SOCIAL MEDIA
+    ========================================== -->
+
     <meta property="og:title" content="Profile Settings | SOLACE">
-    <meta property="og:description" content="Manage your personal details and preferences to personalise your SOLACE experience.">
+    <meta property="og:description" content="Personalise your SOLACE experience by managing your profile details, interests and interaction preferences.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="SOLACE">
-    <meta property="og:image" content="/assets/images/og_banner.png">
+    <meta property="og:url" content="https://solaceonlineai.vercel.app/">
+    <meta property="og:image" content="https://solaceonlineai.vercel.app/public/assets/images/og_banner.png">
+    <meta property="og:image:alt" content="SOLACE — A little less alone.">
 
-    <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+
+    <!-- =========================================
+        TWITTER / X PREVIEW
+    ========================================== -->
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Profile Settings | SOLACE">
+    <meta name="twitter:description" content="Manage your profile, interests and preferences to personalise your SOLACE experience.">
+    <meta name="twitter:image" content="https://solaceonlineai.vercel.app/public/assets/images/og_banner.png">
+
+
+    <!-- =========================================
+        FAVICON
+    ========================================== -->
+
+    <link rel="icon" type="image/png" href="/public/assets/images/favicon.png">
+
+
+    <!-- =========================================
+        FONT CONNECTIONS
+    ========================================== -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
     <link rel="stylesheet" href="/styles/chat.css">
     <link rel="stylesheet" href="/styles/urgent-support.css">
     <link rel="stylesheet" href="/styles/profile.css">
